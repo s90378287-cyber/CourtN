@@ -4,8 +4,11 @@ import Foundation
 struct BracketReport: Equatable {
     /// 연속으로 쉰 횟수 (한 명이 세 번 이어 쉬면 2)
     var consecutiveRests = 0
-    /// 3경기 이상 연속으로 뛴 횟수 (네 경기 연속이면 2)
+    /// 3경기 이상 연속으로 뛴 횟수를 모두 더한 값 (한 명이 네 경기 연속이면 2). 대진끼리 비교할 때 쓴다.
     var longStreaks = 0
+    /// 3경기 이상 연속으로 뛴 사람 수와 가장 긴 연속 경기 수. 화면에는 이 값을 보여 준다.
+    var longStreakPlayers = 0
+    var longestStreak = 0
     /// 고정 페어가 아닌데 같은 파트너를 또 만난 횟수
     var repeatedPartners = 0
     /// 같은 코트에서 갈라졌거나 따로 쉰 고정 페어 횟수
@@ -22,6 +25,7 @@ struct BracketReport: Equatable {
 
     init(schedule: Schedule, players: [Player]) {
         var restStreak: [UUID: Int] = [:], playStreak: [UUID: Int] = [:]
+        var longStreakIDs: Set<UUID> = []
         var pairsSeen: Set<Set<UUID>> = []
         var gaps: [Double] = []
         var absentOnce: Set<UUID> = []
@@ -45,7 +49,11 @@ struct BracketReport: Equatable {
                     games[id, default: 0] += 1
                     restStreak[id] = 0
                     playStreak[id, default: 0] += 1
-                    if playStreak[id]! >= 3 { longStreaks += 1 }
+                    longestStreak = max(longestStreak, playStreak[id]!)
+                    if playStreak[id]! >= 3 {
+                        longStreaks += 1
+                        longStreakIDs.insert(id)
+                    }
                 }
                 for team in [match.teamA, match.teamB] where team.count == 2 {
                     if byID[team[0]]?.partnerID == team[1] { continue }
@@ -69,6 +77,7 @@ struct BracketReport: Equatable {
                 if !bothRest, !teams.contains([player.id, mate]) { brokenPairs += 1 }
             }
         }
+        longStreakPlayers = longStreakIDs.count
         let fullTime = schedule.playerIDs.filter { !absentOnce.contains($0) }.map { games[$0] ?? 0 }
         fewestGames = fullTime.min() ?? 0
         mostGames = fullTime.max() ?? 0

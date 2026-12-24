@@ -51,6 +51,35 @@ final class BracketTests: XCTestCase {
         }
     }
 
+    /// 9명(1명 지각 50%) 2코트 4라운드: 앞 두 라운드는 8명이 모두 뛰어야 해서 3경기 연속을 피할 수 없다.
+    /// 누가 쉴지 전부 따져 본 최솟값(7명 · 최대 4경기 · 합계 13번)과 같아야 한다.
+    func testUnavoidableStreaksAreMinimalAndCountedCorrectly() throws {
+        var players = Sample.players(9)
+        players[8].attendance = Attendance(.late, percent: 50)
+
+        var fewest = Int.max
+        for third in 0..<9 {
+            for fourth in 0..<9 where fourth != third {
+                var streak = [Int](repeating: 0, count: 9), total = 0
+                for resting in [8, 8, third, fourth] {
+                    for p in 0..<9 {
+                        streak[p] = p == resting ? 0 : streak[p] + 1
+                        if streak[p] >= 3 { total += 1 }
+                    }
+                }
+                fewest = min(fewest, total)
+            }
+        }
+        XCTAssertEqual(fewest, 13)
+        for seed in UInt64(1)...5 {
+            let (_, report) = try make(players, courts: 2, rounds: 4, seed: seed)
+            XCTAssertEqual(report.longStreaks, fewest)
+            XCTAssertEqual(report.longStreakPlayers, 7)
+            XCTAssertEqual(report.longestStreak, 4)
+            XCTAssertEqual(report.consecutiveRests, 0)
+        }
+    }
+
     func testNoConsecutiveRestWithFewResters() throws {
         for count in [5, 9, 10, 11] {
             let (_, report) = try make(Sample.players(count), courts: count / 4, rounds: 6)

@@ -178,13 +178,31 @@ final class CourtNUITests: XCTestCase {
         scrolled("roster.parse").tap()
         XCTAssertTrue(waitForLabel(element("roster.count"), containing: "9명"))
         shot("14-dark-meeting")
+        XCTAssertLessThan(screenBrightness(), 0.35, "다크 모드인데 화면이 밝아요")
         app.tabBars.buttons["대진표"].tap()
         scrolled("bracket.generate").tap()
         XCTAssertTrue(scrolled("score.1.1").waitForExistence(timeout: 60))
         shot("15-dark-bracket")
+        XCTAssertLessThan(screenBrightness(), 0.35, "다크 모드인데 화면이 밝아요")
     }
 
     // MARK: - 도구
+
+    /// 화면 전체의 평균 밝기 (0 = 검정, 1 = 흰색). 다크 모드가 정말 적용됐는지 캡처로 확인한다.
+    private func screenBrightness() -> Double {
+        guard let image = XCUIScreen.main.screenshot().image.cgImage else { return 1 }
+        let side = 64
+        var pixels = [UInt8](repeating: 0, count: side * side)
+        let drawn = pixels.withUnsafeMutableBytes { buffer -> Bool in
+            guard let context = CGContext(
+                data: buffer.baseAddress, width: side, height: side, bitsPerComponent: 8, bytesPerRow: side,
+                space: CGColorSpaceCreateDeviceGray(), bitmapInfo: CGImageAlphaInfo.none.rawValue
+            ) else { return false }
+            context.draw(image, in: CGRect(x: 0, y: 0, width: side, height: side))
+            return true
+        }
+        return drawn ? Double(pixels.reduce(0) { $0 + Int($1) }) / Double(pixels.count) / 255 : 1
+    }
 
     private func element(_ identifier: String) -> XCUIElement {
         app.descendants(matching: .any).matching(identifier: identifier).firstMatch

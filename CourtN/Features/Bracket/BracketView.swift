@@ -205,7 +205,8 @@ private struct ReportCard: View {
         CNCard {
             VStack(alignment: .leading, spacing: CNSpace.s) {
                 line("연속 휴식", report.consecutiveRests == 0 ? "없음" : "\(report.consecutiveRests)번", good: report.consecutiveRests == 0)
-                line("3경기 연속", report.longStreaks == 0 ? "없음" : "\(report.longStreaks)번", good: report.longStreaks == 0)
+                line("3경기 이상 연속", report.longStreakPlayers == 0 ? "없음" : "\(report.longStreakPlayers)명 (최대 \(report.longestStreak)경기)",
+                     good: report.longStreakPlayers == 0)
                 line("파트너 중복", report.repeatedPartners == 0 ? "없음" : "\(report.repeatedPartners)번", good: report.repeatedPartners == 0)
                 if report.brokenPairs > 0 { line("떨어진 고정 페어", "\(report.brokenPairs)번", good: false) }
                 if mode == .mixed || mode == .separated {
@@ -216,7 +217,7 @@ private struct ReportCard: View {
                 line("팀 실력 차", String(format: "평균 %.2f", report.averageSkillGap), good: mode != .balanced || report.averageSkillGap <= 0.5)
             }
             if report.consecutiveRests > 0 || report.longStreaks > 0 {
-                Text("인원과 코트 수에 따라 다 지킬 수 없을 때가 있어요. 가장 덜 겹치게 짰어요.").font(.caption).foregroundStyle(CNColor.subtext)
+                Text("코트 수에 비해 인원이 적거나 많으면 다 지킬 수 없어요. 코트 수를 줄이거나 라운드를 조절해 보세요.").font(.caption).foregroundStyle(CNColor.subtext)
             }
         }
         .accessibilityIdentifier("bracket.report")
