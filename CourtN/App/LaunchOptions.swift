@@ -25,6 +25,24 @@ enum LaunchOptions {
         #endif
     }
 
+    /// 시뮬레이터 설정과 상관없이 다크 모드로 켠다
+    static var forcesDark: Bool {
+        #if DEBUG
+        return ProcessInfo.processInfo.environment["UITEST_DARK"] == "1"
+        #else
+        return false
+        #endif
+    }
+
+    /// 안내 메시지가 떠 있는 시간. 느린 CI 에서 테스트가 놓치지 않게 UI 테스트 때만 길게 한다.
+    static var toastSeconds: Double {
+        #if DEBUG
+        return ProcessInfo.processInfo.environment["UITEST_SANDBOX"] == nil ? 2 : 8
+        #else
+        return 2
+        #endif
+    }
+
     /// 만든 공유 이미지를 PNG 로도 남길 폴더
     static var exportFolder: URL? {
         #if DEBUG

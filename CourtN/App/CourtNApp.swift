@@ -10,6 +10,7 @@ struct CourtNApp: App {
             RootTabView()
                 .environment(store)
                 .tint(CNColor.accent)
+                .preferredColorScheme(LaunchOptions.forcesDark ? .dark : nil)
                 .onChange(of: scenePhase) { _, phase in
                     if phase != .active { store.saveNow() }
                 }

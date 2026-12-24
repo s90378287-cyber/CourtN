@@ -56,6 +56,11 @@ final class ModelTests: XCTestCase {
         XCTAssertTrue(text.contains("APP_DISPLAY_NAME: \(AppBrand.displayName)\n"))
     }
 
+    func testNewMeetingStartsOnTheHour() {
+        let next = Meeting.nextHour(after: Sample.date.addingTimeInterval(58 * 60 + 12))
+        XCTAssertEqual(Formats.time(next, calendar: Sample.seoul), "20:00")
+    }
+
     func testFormats() {
         XCTAssertEqual(Formats.won(0), "0원")
         XCTAssertEqual(Formats.won(1_234_567), "1,234,567원")

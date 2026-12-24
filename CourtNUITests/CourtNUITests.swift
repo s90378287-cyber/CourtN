@@ -45,7 +45,9 @@ final class CourtNUITests: XCTestCase {
         scrollUp(to: name)
         type("루키즈", into: name)
         type("올림픽공원", into: element("meeting.court"))
+        dismissKeyboard()  // 키보드가 아래 칸을 가리지 않게
         type("80000", into: scrolled("meeting.courtFee"))
+        dismissKeyboard()
         type("16000", into: scrolled("meeting.ballFee"))
         dismissKeyboard()
         scrolled("roster.parse").tap()
@@ -170,8 +172,7 @@ final class CourtNUITests: XCTestCase {
     // MARK: - 다크 모드 화면
 
     func testCDarkMode() throws {
-        XCUIDevice.shared.appearance = .dark
-        defer { XCUIDevice.shared.appearance = .light }
+        app.launchEnvironment["UITEST_DARK"] = "1"
         launch(sandbox: "dark", roster: Self.roster)
         XCTAssertTrue(element("meeting.name").waitForExistence(timeout: 60))
         scrolled("roster.parse").tap()
@@ -214,15 +215,19 @@ final class CourtNUITests: XCTestCase {
 
     private func type(_ text: String, into field: XCUIElement) {
         XCTAssertTrue(field.waitForExistence(timeout: 15), "입력 칸이 없어요: \(field)")
-        field.tap()
+        // 느린 러너에서는 첫 탭이 씹힐 수 있어, 이 칸이 정말 입력 상태인지 보고 다시 누른다
+        for _ in 0..<3 {
+            field.tap()
+            if wait(8, { field.value(forKey: "hasKeyboardFocus") as? Bool == true }) { break }
+        }
         XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 15), "키보드가 안 나왔어요")
         field.typeText(text)
     }
 
     private func dismissKeyboard() {
-        let done = app.toolbars.buttons["완료"].firstMatch
+        let done = app.buttons["완료"].firstMatch
         if done.exists { done.tap() }
-        _ = wait { !self.app.keyboards.firstMatch.exists }
+        XCTAssertTrue(wait { !self.app.keyboards.firstMatch.exists }, "키보드가 내려가지 않아요")
     }
 
     private func wait(_ timeout: TimeInterval = 15, _ condition: () -> Bool) -> Bool {

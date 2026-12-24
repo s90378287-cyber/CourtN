@@ -85,7 +85,7 @@ final class CourtStore {
         let new = Toast(text: text)
         toast = new
         Task {
-            try? await Task.sleep(for: .seconds(2))
+            try? await Task.sleep(for: .seconds(LaunchOptions.toastSeconds))
             if toast == new { toast = nil }
         }
     }

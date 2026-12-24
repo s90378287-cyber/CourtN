@@ -3,7 +3,7 @@ import Foundation
 struct Meeting: Identifiable, Codable, Equatable {
     var id = UUID()
     var name = ""
-    var date = Date()
+    var date = Meeting.nextHour(after: Date())
     var courtName = ""
     var courtCount = 2
     var totalMinutes = 120
@@ -18,6 +18,11 @@ struct Meeting: Identifiable, Codable, Equatable {
 
     static let courtRange = 1...6
     static let minuteRange = 30...480
+
+    /// 새 모임의 처음 시각: 다음 정각
+    static func nextHour(after date: Date) -> Date {
+        Date(timeIntervalSince1970: (date.timeIntervalSince1970 / 3600).rounded(.down) * 3600 + 3600)
+    }
 
     var totalCost: Int { courtFee + ballFee + otherFee }
 
