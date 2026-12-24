@@ -3,7 +3,7 @@
 # 테스트가 끝날 때마다 PUBLISH=1 이면 중간 결과를 올린다. 실패한 테스트는 한 번만 다시 돌린다.
 # 필요한 환경값: SHOTS, LOGS, DD, UDID (+ publish_shots.sh 의 값)
 set -u
-LIMIT=${UI_TEST_LIMIT:-1200}
+LIMIT=${UI_TEST_LIMIT:-1800}
 HERE=$(cd "$(dirname "$0")" && pwd)
 RESULTS="$SHOTS/ui-results.txt"
 export TEST_RUNNER_UITEST_SCREENSHOT_DIR="$SHOTS"

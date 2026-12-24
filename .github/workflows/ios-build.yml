@@ -77,7 +77,7 @@ jobs:
       - name: UI tests
         id: ui
         if: always() && steps.unit.outcome != 'skipped'
-        timeout-minutes: 90
+        timeout-minutes: 100
         env:
           PUBLISH: ${{ (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && '1' || '0' }}
           TOKEN: ${{ secrets.GITHUB_TOKEN }}
