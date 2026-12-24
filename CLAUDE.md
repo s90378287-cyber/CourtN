@@ -12,7 +12,7 @@
 ## 규칙
 1. 실제 근거(Actions 결과, `swift test`) 없이 "빌드 성공", "동작 확인"이라고 쓰지 않는다. 결과는 `docs/VERIFICATION.md` 에 적는다.
 2. 앱에 가짜 기록을 넣지 않는다. 예시 이름은 테스트와 입력 안내 글에만 쓴다.
-3. `Core/Models` 의 속성 이름은 저장 파일에 들어간다. 바꾸거나 더하려면 예전 파일을 읽는 방법(`AppData.formatVersion`)을 먼저 정한다.
+3. `Core/Models` 의 속성 이름은 저장 파일에 들어간다. 바꾸거나 더하려면 예전 파일을 읽는 방법(`AppData.formatVersion`)을 먼저 정한다. 새 속성은 `BracketOptions.usesSkill` 처럼 키가 없으면 기본값으로 읽게 한다.
 4. 읽지 못한 저장 파일을 덮어쓰지 않는다 (`AppDataFile.load` 가 옮겨 둔다).
 5. 무료/Pro 차이는 `FeatureLimits` 에만 둔다.
 6. 정산은 걷는 돈 ≥ 총 비용이어야 한다. 게스트 추가금은 회원 몫을 줄이는 데 쓰인다.

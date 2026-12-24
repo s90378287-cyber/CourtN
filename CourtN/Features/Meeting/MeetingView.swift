@@ -119,6 +119,7 @@ private struct MeetingInfoCard: View {
                     identifier: "meeting.time"
                 ) { store.meeting.totalMinutes += $0 * 30 }
             }
+            SkillOptionRow()
             Divider()
             CNRow(title: "코트비") { CNWonField(value: $store.meeting.courtFee, identifier: "meeting.courtFee") }
             CNRow(title: "캔볼비") { CNWonField(value: $store.meeting.ballFee, identifier: "meeting.ballFee") }

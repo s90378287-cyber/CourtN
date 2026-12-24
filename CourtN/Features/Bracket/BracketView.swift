@@ -86,6 +86,7 @@ struct BracketView: View {
                     store.meeting.bracketOptions.manualRounds = value == store.meeting.suggestedRounds ? nil : value
                 }
             }
+            SkillOptionRow()
             Text("\(store.meeting.players.count)명 · 코트 \(store.meeting.courtCount)면 · \(Formats.duration(store.meeting.totalMinutes))")
                 .font(.footnote)
                 .foregroundStyle(CNColor.subtext)
@@ -116,7 +117,7 @@ struct BracketView: View {
         return Button { store.meeting.bracketOptions.mode = mode } label: {
             VStack(alignment: .leading, spacing: 2) {
                 Text(mode.label).font(.subheadline.weight(.bold))
-                Text(mode.detail).font(.caption).opacity(0.8).lineLimit(1).minimumScaleFactor(0.7)
+                Text(mode == .balanced && !store.meeting.bracketOptions.usesSkill ? "NTRP를 꺼서 랜덤과 같아요" : mode.detail).font(.caption).opacity(0.8).lineLimit(1).minimumScaleFactor(0.7)
             }
             .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
             .padding(.horizontal, CNSpace.m)
@@ -143,7 +144,8 @@ struct BracketView: View {
                 .foregroundStyle(CNColor.warning)
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
-        ReportCard(report: BracketReport(schedule: schedule, players: store.meeting.players), mode: schedule.mode)
+        ReportCard(report: BracketReport(schedule: schedule, players: store.meeting.players), mode: schedule.mode,
+                   showsSkill: store.meeting.bracketOptions.usesSkill)
         Text(picked == nil ? "선수를 누르거나 끌어서 같은 라운드 안에서 자리를 바꿀 수 있어요." : "바꿀 상대를 눌러 주세요. 한 번 더 누르면 취소돼요.")
             .font(.footnote)
             .foregroundStyle(picked == nil ? CNColor.subtext : CNColor.accent)
@@ -200,6 +202,7 @@ struct Seat: Equatable {
 private struct ReportCard: View {
     let report: BracketReport
     let mode: MatchMode
+    let showsSkill: Bool
 
     var body: some View {
         CNCard {
@@ -214,7 +217,9 @@ private struct ReportCard: View {
                 }
                 line("1인 경기 수", report.fewestGames == report.mostGames ? "\(report.mostGames)경기" : "\(report.fewestGames)~\(report.mostGames)경기",
                      good: report.mostGames - report.fewestGames <= 1)
-                line("팀 실력 차", String(format: "평균 %.2f", report.averageSkillGap), good: mode != .balanced || report.averageSkillGap <= 0.5)
+                if showsSkill {
+                    line("팀 실력 차", String(format: "평균 %.2f", report.averageSkillGap), good: mode != .balanced || report.averageSkillGap <= 0.5)
+                }
             }
             if report.consecutiveRests > 0 || report.longStreaks > 0 {
                 Text("코트 수에 비해 인원이 적거나 많으면 다 지킬 수 없어요. 코트 수를 줄이거나 라운드를 조절해 보세요.").font(.caption).foregroundStyle(CNColor.subtext)

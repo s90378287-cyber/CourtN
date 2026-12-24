@@ -94,6 +94,23 @@ final class ModelTests: XCTestCase {
         XCTAssertEqual(try file.load(), .loaded(data))
     }
 
+    func testSkillOptionIsSavedAndOldFilesDefaultToOn() throws {
+        XCTAssertTrue(BracketOptions().usesSkill)
+        var data = AppData()
+        data.current.bracketOptions.usesSkill = false
+        let saved = try AppDataFile.encode(data)
+        XCTAssertFalse(try AppDataFile.decode(saved).current.bracketOptions.usesSkill)
+
+        // 이 설정이 생기기 전 파일: 키가 없다
+        let old = String(decoding: saved, as: UTF8.self).replacingOccurrences(of: #",\s*"usesSkill" : false"#, with: "", options: .regularExpression)
+        XCTAssertFalse(old.contains("usesSkill"))
+        XCTAssertTrue(try AppDataFile.decode(Data(old.utf8)).current.bracketOptions.usesSkill)
+    }
+
+    func testGuideCoversLevelsInOrder() {
+        XCTAssertEqual(NTRPGuide.levels.map(\.score), ["1.5", "2.0", "2.5", "3.0", "3.5", "4.0", "4.5+"])
+    }
+
     func testDamagedFileIsKept() throws {
         let file = try temporaryFile()
         try Data("{깨짐".utf8).write(to: file.url)

@@ -80,7 +80,7 @@ private struct SeatView: View {
                     .font(.subheadline.weight(.semibold))
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
-                if let skill = player?.skill {
+                if store.meeting.bracketOptions.usesSkill, let skill = player?.skill {
                     Text(Skill.label(skill)).font(.caption2.monospacedDigit()).opacity(0.65)
                 }
             }

@@ -27,9 +27,24 @@ struct BracketOptions: Codable, Equatable {
     var minutesPerGame = 30
     /// nil = 총 시간 ÷ 경기 시간으로 자동
     var manualRounds: Int?
+    /// NTRP(실력 등급)를 쓸지. 끄면 실력 숫자를 감추고 대진에도 반영하지 않는다 (입력해 둔 값은 지우지 않는다).
+    var usesSkill = true
 
     static let roundRange = 1...16
     static let minuteChoices = [15, 20, 25, 30, 40, 60]
+}
+
+extension BracketOptions {
+    /// `usesSkill` 이 없는 예전 저장 파일도 읽는다 (없으면 켜짐)
+    init(from decoder: Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        self.init(
+            mode: try values.decode(MatchMode.self, forKey: .mode),
+            minutesPerGame: try values.decode(Int.self, forKey: .minutesPerGame),
+            manualRounds: try values.decodeIfPresent(Int.self, forKey: .manualRounds),
+            usesSkill: try values.decodeIfPresent(Bool.self, forKey: .usesSkill) ?? true
+        )
+    }
 }
 
 struct Match: Identifiable, Codable, Equatable {

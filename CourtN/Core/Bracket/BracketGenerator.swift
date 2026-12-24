@@ -17,11 +17,12 @@ enum BracketError: Error, Equatable {
 /// 인원 · 코트 수 때문에 지킬 수 없는 규칙은 가장 덜 어기는 쪽으로 짜고, 결과는 `BracketReport` 로 알려 준다.
 enum BracketGenerator {
     static func generate(
-        players: [Player], courts: Int, rounds: Int, mode: MatchMode, minutesPerGame: Int = 30, seed: UInt64 = .random(in: .min ... .max)
+        players: [Player], courts: Int, rounds: Int, mode: MatchMode, minutesPerGame: Int = 30, usesSkill: Bool = true,
+        seed: UInt64 = .random(in: .min ... .max)
     ) throws -> Schedule {
         guard players.count >= 4 else { throw BracketError.notEnoughPlayers(players.count) }
         let roundCount = max(1, rounds)
-        let context = Context(players: players, courts: max(1, courts), rounds: roundCount, mode: mode)
+        let context = Context(players: players, courts: max(1, courts), rounds: roundCount, mode: mode, usesSkill: usesSkill)
         var random = SeededGenerator(seed: seed)
 
         // 인원이 많을수록 한 벌에 드는 시간이 길어 시도 횟수를 줄인다
@@ -78,12 +79,13 @@ private struct Context {
     let partner: [Int]
     let available: [[Int]]
 
-    init(players: [Player], courts: Int, rounds: Int, mode: MatchMode) {
+    init(players: [Player], courts: Int, rounds: Int, mode: MatchMode, usesSkill: Bool) {
         count = players.count
         self.courts = courts
         self.rounds = rounds
         self.mode = mode
-        skill = players.map(\.matchSkill)
+        // NTRP 를 끄면 모두 같은 실력으로 봐서 팀 실력 차 벌점이 늘 0 이 된다
+        skill = players.map { usesSkill ? $0.matchSkill : 0 }
         gender = players.map { $0.gender == .male ? 0 : ($0.gender == .female ? 1 : 2) }
         let index = Dictionary(uniqueKeysWithValues: players.enumerated().map { ($1.id, $0) })
         partner = players.map { $0.partnerID.flatMap { index[$0] } ?? -1 }

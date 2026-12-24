@@ -32,7 +32,7 @@ struct PlayerRow: View {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 6) {
                     genderChip
-                    skillMenu
+                    if store.meeting.bracketOptions.usesSkill { skillMenu }
                     guestChip
                     attendanceMenu
                     pairMenu
@@ -147,9 +147,11 @@ struct PlayerEditSheet: View {
                         ForEach(Gender.allCases, id: \.self) { Text($0.label).tag($0) }
                     }
                     .pickerStyle(.segmented)
-                    Picker("실력", selection: $draft.skill) {
-                        Text("미정").tag(Double?.none)
-                        ForEach(Skill.steps, id: \.self) { Text(Skill.label($0)).tag(Double?.some($0)) }
+                    if store.meeting.bracketOptions.usesSkill {
+                        Picker("실력", selection: $draft.skill) {
+                            Text("미정").tag(Double?.none)
+                            ForEach(Skill.steps, id: \.self) { Text(Skill.label($0)).tag(Double?.some($0)) }
+                        }
                     }
                     Toggle("게스트", isOn: $draft.isGuest)
                 }

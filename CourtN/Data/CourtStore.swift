@@ -136,7 +136,8 @@ final class CourtStore {
             Result {
                 try BracketGenerator.generate(
                     players: source.players, courts: source.courtCount, rounds: source.roundCount,
-                    mode: source.bracketOptions.mode, minutesPerGame: source.bracketOptions.minutesPerGame
+                    mode: source.bracketOptions.mode, minutesPerGame: source.bracketOptions.minutesPerGame,
+                    usesSkill: source.bracketOptions.usesSkill
                 )
             }
         }.value
@@ -212,7 +213,9 @@ final class CourtStore {
     /// 지금 모임을 지난 모임으로 옮기고 빈 모임을 연다
     func startNewMeeting() {
         archiveCurrent()
+        let usesSkill = data.current.bracketOptions.usesSkill  // 모임마다 다시 끄지 않게 이어 간다
         data.current = Meeting()
+        data.current.bracketOptions.usesSkill = usesSkill
         changed()
     }
 

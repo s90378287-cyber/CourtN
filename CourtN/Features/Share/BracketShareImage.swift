@@ -124,7 +124,10 @@ struct BracketShareImage: View {
     private func team(_ ids: [UUID], size: Double, won: Bool) -> some View {
         VStack(spacing: size * 0.18) {
             ForEach(ids, id: \.self) { id in
-                Text(name(id)).font(.system(size: size, weight: .bold)).foregroundStyle(ink).lineLimit(1).minimumScaleFactor(0.5)
+                (Text(name(id)).font(.system(size: size, weight: .bold)).foregroundStyle(ink)
+                    + Text(skillSuffix(id)).font(.system(size: size * 0.55, weight: .medium)).foregroundStyle(muted))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.5)
             }
         }
         .padding(.vertical, 6)
@@ -143,6 +146,12 @@ struct BracketShareImage: View {
     }
 
     private func name(_ id: UUID) -> String { meeting.players.player(id)?.name ?? "빠진 선수" }
+
+    /// NTRP 를 쓸 때만 이름 옆에 작은 숫자
+    private func skillSuffix(_ id: UUID) -> String {
+        guard meeting.bracketOptions.usesSkill, let skill = meeting.players.player(id)?.skill else { return "" }
+        return " " + Skill.label(skill)
+    }
 
     // MARK: 그림으로 만들기
 

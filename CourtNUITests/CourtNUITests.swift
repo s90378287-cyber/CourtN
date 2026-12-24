@@ -63,6 +63,21 @@ final class CourtNUITests: XCTestCase {
         gender.tap()
         XCTAssertTrue(waitForLabel(gender, containing: "여"))
 
+        // NTRP 가이드 → 끄면 실력 칩이 사라지고, 켜면 입력해 둔 값이 그대로 돌아온다
+        XCTAssertTrue(element("player.박아름.skill").exists)
+        scrollUp(to: element("skill.guide"))
+        element("skill.guide").tap()
+        XCTAssertTrue(element("guide.close").waitForExistence(timeout: 15), "NTRP 가이드가 안 열렸어요")
+        shot("02b-ntrp-guide")
+        element("guide.close").tap()
+        XCTAssertTrue(wait { !self.element("guide.close").exists })
+        let toggle = app.switches["skill.toggle"].firstMatch
+        toggle.tap()
+        XCTAssertTrue(wait { !self.element("player.박아름.skill").exists }, "NTRP를 껐는데 실력 칩이 남아 있어요")
+        toggle.tap()
+        XCTAssertTrue(wait { self.element("player.장재순.skill").exists })
+        XCTAssertTrue(element("player.장재순.skill").label.contains("3.0"))
+
         // 2) 대진표
         app.tabBars.buttons["대진표"].tap()
         scrolled("bracket.mode.mixed").tap()
@@ -71,6 +86,17 @@ final class CourtNUITests: XCTestCase {
         scrolled("bracket.generate").tap()
         XCTAssertTrue(scrolled("score.1.1").waitForExistence(timeout: 60), "대진표가 안 만들어졌어요")
         shot("04-bracket")
+        let gap = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS '팀 실력 차'")).firstMatch
+        XCTAssertTrue(gap.exists)
+        let skillToggle = app.switches["skill.toggle"].firstMatch
+        scrollUp(to: skillToggle)
+        skillToggle.tap()
+        XCTAssertTrue(wait { !gap.exists }, "NTRP를 껐는데 팀 실력 차가 남아 있어요")
+        shot("04b-bracket-ntrp-off", scrollTo: element("score.1.1"))
+        scrollUp(to: skillToggle)
+        skillToggle.tap()
+        _ = scrolled("score.1.1")  // 화면 밖 카드는 아직 안 만들어졌을 수 있어 지나가며 확인한다
+        XCTAssertTrue(wait { gap.exists }, "NTRP를 다시 켰는데 팀 실력 차가 없어요")
 
         // 눌러서 맞교체: 쉬는 선수(1라운드의 지각 선수) ↔ 코트 선수
         let late = scrolled("seat.1.이도윤")

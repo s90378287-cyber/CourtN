@@ -109,6 +109,23 @@ final class BracketTests: XCTestCase {
         XCTAssertLessThan(balanced.averageSkillGap, random.averageSkillGap)
     }
 
+    /// NTRP 를 끄면 실력이 어떻든 같은 대진이 나온다 = 실력이 전혀 반영되지 않는다
+    func testSkillIsIgnoredWhenTurnedOff() throws {
+        let players = Sample.players(9)
+        let flat = players.map { player -> Player in
+            var copy = player
+            copy.skill = nil
+            return copy
+        }
+        func seats(_ players: [Player], _ mode: MatchMode, usesSkill: Bool) throws -> [[UUID]] {
+            try BracketGenerator.generate(players: players, courts: 2, rounds: 4, mode: mode, usesSkill: usesSkill, seed: 5).rounds.map(\.playerIDs)
+        }
+        for mode in MatchMode.allCases {
+            XCTAssertEqual(try seats(players, mode, usesSkill: false), try seats(flat, mode, usesSkill: false), "\(mode)")
+        }
+        XCTAssertNotEqual(try seats(players, .balanced, usesSkill: true), try seats(players, .balanced, usesSkill: false))
+    }
+
     func testStrongestPairsWithWeakest() throws {
         var players = Sample.players(4)
         for (i, skill) in [5.0, 1.0, 3.0, 3.0].enumerated() { players[i].skill = skill }
