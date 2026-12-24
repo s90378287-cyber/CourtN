@@ -77,17 +77,13 @@ jobs:
       - name: UI tests
         id: ui
         if: always() && steps.unit.outcome != 'skipped'
-        timeout-minutes: 75
-        run: |
-          export TEST_RUNNER_UITEST_SCREENSHOT_DIR="$RUNNER_TEMP/shots"
-          xcodebuild test-without-building \
-            -project CourtN.xcodeproj -scheme CourtNCI -destination "id=$UDID" \
-            -derivedDataPath "$RUNNER_TEMP/dd" -only-testing:CourtNUITests \
-            -retry-tests-on-failure -test-iterations 2 \
-            -resultBundlePath "$RUNNER_TEMP/UITests.xcresult" \
-            CODE_SIGNING_ALLOWED=NO > "$RUNNER_TEMP/ui.log" 2>&1 || true
-          grep -E "Test [Cc]ase|error:|Executed|\*\* TEST" "$RUNNER_TEMP/ui.log" | tee "$RUNNER_TEMP/shots/ui-results.txt" | tail -60
-          grep -q "\*\* TEST EXECUTE SUCCEEDED \*\*" "$RUNNER_TEMP/ui.log"
+        timeout-minutes: 90
+        env:
+          PUBLISH: ${{ (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && '1' || '0' }}
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          UNIT: ${{ steps.unit.outcome }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: SHOTS="$RUNNER_TEMP/shots" LOGS="$RUNNER_TEMP" DD="$RUNNER_TEMP/dd" ci/run_ui_tests.sh
 
       - name: Publish screenshots to the screenshots branch
         if: always() && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
@@ -96,21 +92,7 @@ jobs:
           UNIT: ${{ steps.unit.outcome }}
           UI: ${{ steps.ui.outcome }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
-        run: |
-          cd "$RUNNER_TEMP/shots" || exit 0
-          {
-            echo "# 코트N 화면 캡처"; echo
-            echo "- 커밋: ${HEAD_SHA::7} · 기기: ${DEVICE:-없음} 시뮬레이터"
-            echo "- 단위 테스트: ${UNIT:-실행 안 됨} · UI 테스트: ${UI:-실행 안 됨}"; echo
-            echo "이름과 계좌는 테스트가 넣은 예시예요."; echo
-            for f in *.png; do [ -f "$f" ] && printf '### %s\n<img src="%s" width="300">\n\n' "${f%.png}" "$f"; done
-          } > README.md
-          git init -q -b screenshots
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A
-          git commit -q -m "Screenshots for ${HEAD_SHA::7}"
-          git push -q -f "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" screenshots
+        run: SHOTS="$RUNNER_TEMP/shots" ci/publish_shots.sh
 
       - name: Upload logs
         if: always()
@@ -120,6 +102,6 @@ jobs:
           path: |
             ${{ runner.temp }}/*.log
             ${{ runner.temp }}/shots
-            ${{ runner.temp }}/UITests.xcresult
+            ${{ runner.temp }}/*.xcresult
           if-no-files-found: ignore
           retention-days: 3

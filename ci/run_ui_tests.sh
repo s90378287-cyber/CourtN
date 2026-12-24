@@ -1,0 +1,51 @@
+#!/bin/bash
+# UI 테스트를 하나씩, 시간 제한을 두고 돌린다. 하나가 멈춰도 단서를 남기고 다음으로 넘어가며,
+# 테스트가 끝날 때마다 PUBLISH=1 이면 중간 결과를 올린다. 실패한 테스트는 한 번만 다시 돌린다.
+# 필요한 환경값: SHOTS, LOGS, DD, UDID (+ publish_shots.sh 의 값)
+set -u
+LIMIT=${UI_TEST_LIMIT:-1200}
+HERE=$(cd "$(dirname "$0")" && pwd)
+RESULTS="$SHOTS/ui-results.txt"
+export TEST_RUNNER_UITEST_SCREENSHOT_DIR="$SHOTS"
+: > "$RESULTS"
+
+run_once() {  # <테스트> <회차>
+  local log="$LOGS/ui-$1-$2.log" pid start=$SECONDS code=1
+  xcodebuild test-without-building \
+    -project CourtN.xcodeproj -scheme CourtNCI -destination "id=$UDID" \
+    -derivedDataPath "$DD" -only-testing:"CourtNUITests/CourtNUITests/$1" \
+    -resultBundlePath "$LOGS/$1-$2.xcresult" \
+    CODE_SIGNING_ALLOWED=NO > "$log" 2>&1 &
+  pid=$!
+  while kill -0 "$pid" 2>/dev/null; do
+    if (( SECONDS - start > LIMIT )); then
+      echo "$1 #$2: ${LIMIT}초 안에 안 끝나 중단" >> "$RESULTS"
+      uptime >> "$RESULTS"
+      # 앱이 멈춘 것인지 보려고 실행 중인 앱의 호출 스택을 남긴다
+      local app; app=$(pgrep -x CourtN | head -1)
+      if [ -n "$app" ]; then sample "$app" 3 -file "$SHOTS/hang-$1-$2.txt" >/dev/null 2>&1 & sleep 30; fi
+      kill "$pid" 2>/dev/null; sleep 5; kill -9 "$pid" 2>/dev/null
+      xcrun simctl terminate "$UDID" com.hanwool.courtn >/dev/null 2>&1 &
+      code=2
+      break
+    fi
+    sleep 5
+  done
+  wait "$pid" 2>/dev/null
+  echo "$1 #$2: $((SECONDS - start))초" >> "$RESULTS"
+  grep -E "Test [Cc]ase|error:|\*\* TEST" "$log" >> "$RESULTS"
+  if grep -q "\*\* TEST EXECUTE SUCCEEDED \*\*" "$log"; then return 0; fi
+  tail -60 "$log" > "$SHOTS/ui-tail-$1-$2.txt"
+  return $code
+}
+
+failed=0
+for test in testMeetingAndRoster testBracketAndScore testShareImage testSettlement testTypedNamesAndArchive testDarkMode; do
+  run_once "$test" 1; code=$?
+  # 시간 초과(2)는 다시 해도 같으므로 재시도하지 않는다
+  if [ $code = 1 ]; then run_once "$test" 2; code=$?; fi
+  [ $code = 0 ] || failed=1
+  if [ "${PUBLISH:-0}" = 1 ]; then UI="진행 중" "$HERE/publish_shots.sh" || echo "중간 결과를 올리지 못함"; fi
+done
+cat "$RESULTS"
+exit $failed

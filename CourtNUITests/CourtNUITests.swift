@@ -24,21 +24,23 @@ final class CourtNUITests: XCTestCase {
         app = XCUIApplication()
     }
 
-    private func launch(sandbox: String, reset: Bool = true, roster: String? = nil) {
+    private func launch(sandbox: String, reset: Bool = true, roster: String? = nil, seed: String? = nil) {
         app.launchArguments = ["-AppleLanguages", "(ko)", "-AppleLocale", "ko_KR"]
         app.launchEnvironment["UITEST_SANDBOX"] = sandbox
         app.launchEnvironment["UITEST_RESET"] = reset ? "1" : "0"
         app.launchEnvironment["UITEST_ROSTER"] = roster
+        app.launchEnvironment["UITEST_SEED"] = seed
         app.launchEnvironment["UITEST_EXPORT_DIR"] = ProcessInfo.processInfo.environment["UITEST_SCREENSHOT_DIR"]
         app.launch()
     }
 
-    // MARK: - 전체 흐름: 명단 → 대진표 → 공유 이미지 → 정산
+    // 느린 CI 에서도 시간 안에 끝나고 어디서 막혔는지 바로 보이게, 화면마다 따로 도는 테스트로 나눈다.
+    // 테스트 이름을 바꾸거나 더하면 ci/run_ui_tests.sh 목록도 고친다.
 
-    func testAFullFlow() throws {
-        launch(sandbox: "flow", roster: Self.roster)
+    // MARK: - 오늘 모임: 정보 입력 → 명단 붙여넣기 → 칩 · NTRP
 
-        // 1) 모임 정보 + 명단 붙여넣기
+    func testMeetingAndRoster() throws {
+        launch(sandbox: "meeting", roster: Self.roster)
         let name = element("meeting.name")
         XCTAssertTrue(name.waitForExistence(timeout: 60))
         shot("01-paste-roster", scrollTo: element("roster.parse"))
@@ -77,8 +79,13 @@ final class CourtNUITests: XCTestCase {
         toggle.tap()
         XCTAssertTrue(wait { self.element("player.장재순.skill").exists })
         XCTAssertTrue(element("player.장재순.skill").label.contains("3.0"))
+    }
 
-        // 2) 대진표
+    // MARK: - 대진표: 옵션 → 만들기 → NTRP 끄기 → 맞교체 → 점수
+
+    func testBracketAndScore() throws {
+        launch(sandbox: "bracket", roster: Self.roster, seed: "players")
+        XCTAssertTrue(app.tabBars.buttons["대진표"].waitForExistence(timeout: 60))
         app.tabBars.buttons["대진표"].tap()
         scrolled("bracket.mode.mixed").tap()
         shot("03-bracket-options")
@@ -93,6 +100,7 @@ final class CourtNUITests: XCTestCase {
         skillToggle.tap()
         XCTAssertTrue(wait { !gap.exists }, "NTRP를 껐는데 팀 실력 차가 남아 있어요")
         shot("04b-bracket-ntrp-off", scrollTo: element("score.1.1"))
+        XCTAssertFalse(gap.exists, "NTRP를 껐는데 팀 실력 차가 남아 있어요")
         scrollUp(to: skillToggle)
         skillToggle.tap()
         _ = scrolled("score.1.1")  // 화면 밖 카드는 아직 안 만들어졌을 수 있어 지나가며 확인한다
@@ -116,8 +124,15 @@ final class CourtNUITests: XCTestCase {
         element("score.save").tap()
         XCTAssertTrue(wait { !plusA.exists })
         XCTAssertTrue(waitForLabel(element("score.1.1"), containing: "6 : 3"))
+    }
 
-        // 3) 텍스트 복사 · 공유 이미지
+    // MARK: - 텍스트 복사 · 공유 이미지
+
+    func testShareImage() throws {
+        launch(sandbox: "share", roster: Self.roster, seed: "bracket")
+        XCTAssertTrue(app.tabBars.buttons["대진표"].waitForExistence(timeout: 60))
+        app.tabBars.buttons["대진표"].tap()
+        XCTAssertTrue(element("bracket.copy").waitForExistence(timeout: 20))
         element("bracket.copy").tap()
         XCTAssertTrue(element("toast").waitForExistence(timeout: 10))
         element("bracket.share").tap()
@@ -127,8 +142,14 @@ final class CourtNUITests: XCTestCase {
         sleep(2)
         shot("08-share-square")
         app.buttons["닫기"].tap()
+        XCTAssertTrue(wait { !self.element("share.image.0").exists })
+    }
 
-        // 4) 정산
+    // MARK: - 정산: 금액 → 계좌 → 공지 → 입금 체크 → 껐다 켜도 남는지
+
+    func testSettlement() throws {
+        launch(sandbox: "settle", roster: Self.roster, seed: "players")
+        XCTAssertTrue(app.tabBars.buttons["정산"].waitForExistence(timeout: 60))
         app.tabBars.buttons["정산"].tap()
         XCTAssertTrue(waitForLabel(element("settle.unpaid"), containing: "미입금 9명"))
         scrolled("settle.guest.2000").tap()
@@ -154,18 +175,18 @@ final class CourtNUITests: XCTestCase {
         XCTAssertTrue(waitForLabel(element("settle.unpaid"), containing: "미입금 8명"))
         shot("11-settlement-top")
 
-        // 5) 껐다 켜도 남아 있는지
+        // 껐다 켜도 남아 있는지
         XCUIDevice.shared.press(.home)
         sleep(2)
         app.terminate()
-        launch(sandbox: "flow", reset: false)
+        launch(sandbox: "settle", reset: false)
         app.tabBars.buttons["정산"].tap()
         XCTAssertTrue(waitForLabel(element("settle.unpaid"), containing: "미입금 8명"), "기록이 남아 있지 않아요")
     }
 
     // MARK: - 직접 타이핑 + 보관함 저장 · 불러오기
 
-    func testBTypedNamesAndArchive() throws {
+    func testTypedNamesAndArchive() throws {
         launch(sandbox: "archive")
         XCTAssertTrue(element("meeting.name").waitForExistence(timeout: 60))
         shot("12-empty")
@@ -197,7 +218,7 @@ final class CourtNUITests: XCTestCase {
 
     // MARK: - 다크 모드 화면
 
-    func testCDarkMode() throws {
+    func testDarkMode() throws {
         app.launchEnvironment["UITEST_DARK"] = "1"
         launch(sandbox: "dark", roster: Self.roster)
         XCTAssertTrue(element("meeting.name").waitForExistence(timeout: 60))

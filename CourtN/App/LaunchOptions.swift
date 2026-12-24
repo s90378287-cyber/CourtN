@@ -3,18 +3,42 @@ import Foundation
 /// UI 테스트 · 화면 캡처용 실행 옵션 (DEBUG 빌드에서만 동작, 릴리스에서는 항상 기본값).
 enum LaunchOptions {
     /// `UITEST_SANDBOX=이름`: 실제 기록 대신 따로 떼어 둔 파일을 쓴다. `UITEST_RESET=1` 이면 켤 때 비운다.
+    /// 비우면서 `UITEST_SEED=players|bracket` 을 주면 `UITEST_ROSTER` 명단(과 대진표)까지 채운 모임으로 시작한다.
     static var dataFile: AppDataFile {
         #if DEBUG
         let environment = ProcessInfo.processInfo.environment
         if let name = environment["UITEST_SANDBOX"], !name.isEmpty {
             let folder = FileManager.default.temporaryDirectory
             let file = AppDataFile(url: folder.appendingPathComponent("uitest-\(name).json"))
-            if environment["UITEST_RESET"] == "1" { try? FileManager.default.removeItem(at: file.url) }
+            if environment["UITEST_RESET"] == "1" {
+                try? FileManager.default.removeItem(at: file.url)
+                if let seed = environment["UITEST_SEED"] { try? file.save(seededData(withBracket: seed == "bracket")) }
+            }
             return file
         }
         #endif
         return .standard
     }
+
+    #if DEBUG
+    /// 화면을 하나씩 짧게 검사하려고 앞 단계를 끝낸 상태로 만든다
+    private static func seededData(withBracket: Bool) throws -> AppData {
+        var meeting = Meeting()
+        meeting.name = "루키즈"
+        meeting.courtName = "올림픽공원"
+        meeting.courtFee = 80_000
+        meeting.ballFee = 16_000
+        meeting.players = RosterParser.parse(rosterText).players
+        if withBracket {
+            meeting.schedule = try BracketGenerator.generate(
+                players: meeting.players, courts: meeting.courtCount, rounds: meeting.roundCount, mode: .balanced, seed: 1
+            )
+        }
+        var data = AppData()
+        data.current = meeting
+        return data
+    }
+    #endif
 
     /// 명단 붙여넣기 칸에 미리 넣을 글 (느린 시뮬레이터에서 긴 한글을 타이핑하지 않으려고)
     static var rosterText: String {
