@@ -1,0 +1,18 @@
+.DS_Store
+# XcodeGen 이 만드는 파일
+*.xcodeproj/
+Generated/
+# 빌드 결과
+.build/
+.swiftpm/
+DerivedData/
+*.xcresult/
+xcuserdata/
+Package.resolved
+# 비밀 값
+.env
+.env.local
+*.p8
+*.p12
+*.mobileprovision
+__pycache__/

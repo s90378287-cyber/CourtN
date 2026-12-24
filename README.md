@@ -1,0 +1,30 @@
+# 코트N (CourtN)
+
+테니스 모임 총무용 iOS 앱. 카톡 명단을 붙여 넣으면 복식 대진표와 정산 공지가 나온다.
+서버 없음 · 로그인 없음 · 모든 기록은 기기 안에만 저장. SwiftUI, iOS 17+.
+
+| 탭 | 하는 일 |
+|---|---|
+| 오늘 모임 | 모임 정보, 카톡 명단 붙여넣기 → 선수 카드, 모임 보관함 |
+| 대진표 | 밸런스 · 랜덤 · 혼복 · 남복/여복 자동 생성, 눌러서/끌어서 맞교체, 점수, 이미지 · 텍스트 공유 |
+| 정산 | 차등 N빵, 올림, 입금 체크, 카톡 공지 복사 |
+
+## 검사
+
+```bash
+swift test                      # 계산 코드 (Linux · Windows · Mac, Xcode 필요 없음)
+xcodegen generate               # Mac: CourtN.xcodeproj 만들기
+```
+
+앱 빌드 · UI 테스트는 GitHub Actions `iOS build check` 가 하고, 화면은 `screenshots` 브랜치에 올라간다.
+
+## TestFlight
+
+Actions → `TestFlight upload` → Run workflow. 처음 한 번 필요한 준비:
+
+1. App Store Connect 에 번들 ID `com.hanwool.courtn` 으로 앱 만들기
+2. 이 저장소 Secrets 에 `ASC_KEY_ID` · `ASC_ISSUER_ID` · `ASC_KEY_P8` 넣기 (DAYCUT 과 같은 값)
+
+## 앱 이름 바꾸기
+
+`CourtN/Core/AppBrand.swift` 의 `displayName` 한 줄. 홈 화면 이름은 `project.yml` 의 `APP_DISPLAY_NAME` 도 함께 (단위 테스트가 둘이 같은지 본다).
