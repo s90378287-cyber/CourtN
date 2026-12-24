@@ -1,11 +1,12 @@
 #!/bin/bash
+# 사용: run_ui_tests.sh <테스트 이름>...
 # UI 테스트를 하나씩, 시간 제한을 두고 돌린다. 하나가 멈춰도 단서를 남기고 다음으로 넘어가며,
 # 테스트가 끝날 때마다 PUBLISH=1 이면 중간 결과를 올린다. 실패한 테스트는 한 번만 다시 돌린다.
-# 필요한 환경값: SHOTS, LOGS, DD, UDID (+ publish_shots.sh 의 값)
+# 필요한 환경값: SHOTS, LOGS, DD, UDID, GROUP (+ publish_shots.sh 의 값)
 set -u
 LIMIT=${UI_TEST_LIMIT:-1800}
 HERE=$(cd "$(dirname "$0")" && pwd)
-RESULTS="$SHOTS/ui-results.txt"
+RESULTS="$SHOTS/ui-results-$GROUP.txt"
 export TEST_RUNNER_UITEST_SCREENSHOT_DIR="$SHOTS"
 : > "$RESULTS"
 
@@ -34,13 +35,16 @@ run_once() {  # <테스트> <회차>
   wait "$pid" 2>/dev/null
   echo "$1 #$2: $((SECONDS - start))초" >> "$RESULTS"
   grep -E "Test [Cc]ase|error:|\*\* TEST" "$log" >> "$RESULTS"
+  # 오래 걸린 조작 5개 (다음 줄까지 걸린 초)
+  sed -nE 's/^ *t = +([0-9.]+)s +(.*)/\1 \2/p' "$log" | cut -c1-150 \
+    | awk 'NR > 1 { printf "  %.0f초 %s\n", $1 - t, text } { t = $1; $1 = ""; text = $0 }' | sort -k1 -rn | head -5 >> "$RESULTS"
   if grep -q "\*\* TEST EXECUTE SUCCEEDED \*\*" "$log"; then return 0; fi
   tail -60 "$log" > "$SHOTS/ui-tail-$1-$2.txt"
   return $code
 }
 
 failed=0
-for test in testMeetingAndRoster testBracketAndScore testShareImage testSettlement testTypedNamesAndArchive testDarkMode; do
+for test in "$@"; do
   run_once "$test" 1; code=$?
   # 시간 초과(2)는 다시 해도 같으므로 재시도하지 않는다
   if [ $code = 1 ]; then run_once "$test" 2; code=$?; fi

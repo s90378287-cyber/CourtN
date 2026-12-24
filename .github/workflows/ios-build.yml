@@ -20,6 +20,15 @@ jobs:
   build:
     runs-on: macos-26-intel
     timeout-minutes: 120
+    # 인텔 러너는 날마다 속도 차이가 커서 UI 테스트를 둘로 나눠 동시에 돌린다
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - group: 1
+            tests: testMeetingAndRoster testTypedNamesAndArchive testDarkMode
+          - group: 2
+            tests: testBracketAndScore testShareImage testSettlement
 
     steps:
       - uses: actions/checkout@v5
@@ -44,6 +53,7 @@ jobs:
           grep -q "\*\* TEST BUILD SUCCEEDED \*\*" "$RUNNER_TEMP/build.log" || { tail -40 "$RUNNER_TEMP/build.log"; exit 1; }
 
       - name: Boot iPhone simulator
+        id: boot
         run: |
           read -r UDID DEVICE < <(xcrun simctl list devices available -j | python3 -c '
           import json, sys
@@ -65,6 +75,7 @@ jobs:
 
       - name: Unit tests (parser · bracket · settlement)
         id: unit
+        if: matrix.group == 1
         timeout-minutes: 20
         run: |
           xcodebuild test-without-building \
@@ -76,20 +87,22 @@ jobs:
 
       - name: UI tests
         id: ui
-        if: always() && steps.unit.outcome != 'skipped'
+        if: always() && steps.boot.outcome == 'success'
         timeout-minutes: 100
         env:
           PUBLISH: ${{ (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && '1' || '0' }}
           TOKEN: ${{ secrets.GITHUB_TOKEN }}
           UNIT: ${{ steps.unit.outcome }}
+          GROUP: ${{ matrix.group }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
-        run: SHOTS="$RUNNER_TEMP/shots" LOGS="$RUNNER_TEMP" DD="$RUNNER_TEMP/dd" ci/run_ui_tests.sh
+        run: SHOTS="$RUNNER_TEMP/shots" LOGS="$RUNNER_TEMP" DD="$RUNNER_TEMP/dd" ci/run_ui_tests.sh ${{ matrix.tests }}
 
       - name: Publish screenshots to the screenshots branch
         if: always() && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
         env:
           TOKEN: ${{ secrets.GITHUB_TOKEN }}
           UNIT: ${{ steps.unit.outcome }}
+          GROUP: ${{ matrix.group }}
           UI: ${{ steps.ui.outcome }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: SHOTS="$RUNNER_TEMP/shots" ci/publish_shots.sh
@@ -98,7 +111,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: logs
+          name: logs-${{ matrix.group }}
           path: |
             ${{ runner.temp }}/*.log
             ${{ runner.temp }}/shots

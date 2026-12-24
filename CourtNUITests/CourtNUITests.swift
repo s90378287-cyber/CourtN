@@ -35,7 +35,7 @@ final class CourtNUITests: XCTestCase {
     }
 
     // 느린 CI 에서도 시간 안에 끝나고 어디서 막혔는지 바로 보이게, 화면마다 따로 도는 테스트로 나눈다.
-    // 테스트 이름을 바꾸거나 더하면 ci/run_ui_tests.sh 목록도 고친다.
+    // 테스트 이름을 바꾸거나 더하면 .github/workflows/ios-build.yml 의 tests 목록도 고친다.
 
     // MARK: - 오늘 모임: 정보 입력 → 명단 붙여넣기 → 칩 · NTRP
 
@@ -281,7 +281,7 @@ final class CourtNUITests: XCTestCase {
     private func type(_ text: String, into field: XCUIElement) {
         XCTAssertTrue(field.waitForExistence(timeout: 15), "입력 칸이 없어요: \(field)")
         // 느린 러너에서는 첫 탭이 씹힐 수 있어, 이 칸이 정말 입력 상태인지 보고 다시 누른다
-        for _ in 0..<3 {
+        for _ in 0..<5 {
             field.tap()
             if wait(8, { field.value(forKey: "hasKeyboardFocus") as? Bool == true }) { break }
         }
