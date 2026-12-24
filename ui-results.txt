@@ -1,0 +1,24 @@
+testMeetingAndRoster #1: 1156초
+Test Case '-[CourtNUITests.CourtNUITests testMeetingAndRoster]' started.
+Test Case '-[CourtNUITests.CourtNUITests testMeetingAndRoster]' passed (883.097 seconds).
+** TEST EXECUTE SUCCEEDED **
+testBracketAndScore #1: 1012초
+Test Case '-[CourtNUITests.CourtNUITests testBracketAndScore]' started.
+Test Case '-[CourtNUITests.CourtNUITests testBracketAndScore]' passed (931.172 seconds).
+** TEST EXECUTE SUCCEEDED **
+testShareImage #1: 132초
+Test Case '-[CourtNUITests.CourtNUITests testShareImage]' started.
+Test Case '-[CourtNUITests.CourtNUITests testShareImage]' passed (83.016 seconds).
+** TEST EXECUTE SUCCEEDED **
+testSettlement #1: 1152초
+Test Case '-[CourtNUITests.CourtNUITests testSettlement]' started.
+Test Case '-[CourtNUITests.CourtNUITests testSettlement]' passed (1112.956 seconds).
+** TEST EXECUTE SUCCEEDED **
+testTypedNamesAndArchive #1: 670초
+Test Case '-[CourtNUITests.CourtNUITests testTypedNamesAndArchive]' started.
+Test Case '-[CourtNUITests.CourtNUITests testTypedNamesAndArchive]' passed (501.667 seconds).
+** TEST EXECUTE SUCCEEDED **
+testDarkMode #1: 470초
+Test Case '-[CourtNUITests.CourtNUITests testDarkMode]' started.
+Test Case '-[CourtNUITests.CourtNUITests testDarkMode]' passed (428.020 seconds).
+** TEST EXECUTE SUCCEEDED **
