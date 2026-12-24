@@ -1,0 +1,282 @@
+# TestFlight 업로드 (수동 실행 전용).
+#
+# Actions → "TestFlight upload" → Run workflow 로만 실행한다. PR · push 로는 실행되지 않는다.
+# project.yml(XcodeGen)로 Xcode 프로젝트를 만들고, CourtN 스킴(앱만, UI 테스트 없음)을
+# Release 로 아카이브한 뒤 App Store Connect 에 바로 업로드한다.
+#
+# 서명: 아카이브는 서명 없이(CODE_SIGNING_ALLOWED=NO) 만든다 → 등록 기기가 필요한 Development 프로파일을 요구하지 않는다.
+#   서명은 내보내기(exportArchive)에서 한다.
+#   1) App Store Connect API 키로 Apple Distribution 자동 서명(-allowProvisioningUpdates) 후 업로드
+#   2) 1)이 서명 단계에서 실패하면 ci/asc_signing.py 가 API 로 임시 배포 인증서(IOS_DISTRIBUTION)와
+#      App Store 프로파일(IOS_APP_STORE)을 만들어 수동 서명 후 업로드하고, 끝나면 둘 다 지운다
+#   Secrets: ASC_KEY_ID · ASC_ISSUER_ID · ASC_KEY_P8(.p8 파일 전체 텍스트, Admin 권한)
+# 빌드 번호(CFBundleVersion) = 이 워크플로의 실행 번호(github.run_number) → 실행할 때마다 1씩 오른다.
+
+name: TestFlight upload
+
+on:
+  workflow_dispatch:
+    inputs:
+      marketing_version:
+        description: "버전 (CFBundleShortVersionString, 예: 0.1.0)"
+        required: false
+        default: "0.1.0"
+
+concurrency:
+  group: testflight
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  upload:
+    runs-on: macos-26-intel
+    timeout-minutes: 60
+
+    env:
+      TEAM_ID: 93KA7V67F7
+      MARKETING_VERSION_INPUT: ${{ inputs.marketing_version || '0.1.0' }}
+      BUILD_NUMBER: ${{ github.run_number }}
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Xcode version and paths
+        run: |
+          xcodebuild -version
+          {
+            echo "ARCHIVE_PATH=$RUNNER_TEMP/CourtN.xcarchive"
+            echo "EXPORT_PATH=$RUNNER_TEMP/export"
+            echo "KEY_PATH=$RUNNER_TEMP/AuthKey.p8"
+            echo "SIGN_DIR=$RUNNER_TEMP/signing"
+            echo "SIGN_KEYCHAIN=$RUNNER_TEMP/signing.keychain-db"
+          } >> "$GITHUB_ENV"
+
+      - name: Check version input
+        run: |
+          if ! [[ "$MARKETING_VERSION_INPUT" =~ ^[0-9]+(\.[0-9]+){0,2}$ ]]; then
+            echo "::error::marketing_version 은 1.2.3 같은 숫자 형식이어야 해요: $MARKETING_VERSION_INPUT"
+            exit 1
+          fi
+          echo "Version $MARKETING_VERSION_INPUT (build $BUILD_NUMBER)"
+
+      - name: Install XcodeGen (release zip)
+        run: ci/install_xcodegen.sh
+
+      - name: Generate Xcode project
+        run: |
+          xcodegen generate
+          xcodebuild -list -project CourtN.xcodeproj
+
+      - name: Write App Store Connect API key
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          set +x
+          if [ -z "$ASC_KEY_P8" ] || [ -z "$ASC_KEY_ID" ] || [ -z "$ASC_ISSUER_ID" ]; then
+            echo "::error::Secrets ASC_KEY_P8 · ASC_KEY_ID · ASC_ISSUER_ID 중 비어 있는 값이 있어요"
+            exit 1
+          fi
+          umask 077
+          printf '%s\n' "$ASC_KEY_P8" > "$KEY_PATH"
+          chmod 600 "$KEY_PATH"
+          if ! grep -q "BEGIN PRIVATE KEY" "$KEY_PATH"; then
+            echo "::error::ASC_KEY_P8 이 .p8 파일 내용(-----BEGIN PRIVATE KEY-----)이 아니에요"
+            exit 1
+          fi
+          echo "API key written"
+
+      - name: Archive (Release, unsigned)
+        run: |
+          set -o pipefail
+          # 서명 없이 아카이브만 만든다. 서명(Apple Distribution)은 아래 내보내기 단계에서 한다.
+          xcodebuild archive \
+            -project CourtN.xcodeproj \
+            -scheme CourtN \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -archivePath "$ARCHIVE_PATH" \
+            DEVELOPMENT_TEAM="$TEAM_ID" \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            MARKETING_VERSION="$MARKETING_VERSION_INPUT" \
+            CURRENT_PROJECT_VERSION="$BUILD_NUMBER" \
+            2>&1 | tee "$RUNNER_TEMP/archive.log" | grep -E "error:|\*\* ARCHIVE" || true
+          if ! grep -q "\*\* ARCHIVE SUCCEEDED \*\*" "$RUNNER_TEMP/archive.log"; then
+            echo "--- archive log (last 80 lines)"; tail -80 "$RUNNER_TEMP/archive.log"
+            exit 1
+          fi
+
+      - name: Check archive (version · app icon)
+        run: |
+          APP="$ARCHIVE_PATH/Products/Applications/CourtN.app"
+          if [ ! -d "$APP" ]; then echo "::error::No CourtN.app in the archive"; ls -R "$ARCHIVE_PATH/Products" | head -20; exit 1; fi
+          PLIST="$APP/Info.plist"
+          echo "CFBundleIdentifier: $(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$PLIST")"
+          echo "CFBundleShortVersionString: $(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$PLIST")"
+          echo "CFBundleVersion: $(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$PLIST")"
+          echo "ITSAppUsesNonExemptEncryption: $(/usr/libexec/PlistBuddy -c 'Print :ITSAppUsesNonExemptEncryption' "$PLIST" 2>/dev/null || echo missing)"
+          ICON_NAME=$(/usr/libexec/PlistBuddy -c "Print :CFBundleIcons:CFBundlePrimaryIcon:CFBundleIconName" "$PLIST" 2>/dev/null \
+            || /usr/libexec/PlistBuddy -c "Print :CFBundleIconName" "$PLIST" 2>/dev/null || true)
+          echo "CFBundleIconName: ${ICON_NAME:-(none)}"
+          ls -la "$APP"/Assets.car "$APP"/AppIcon*.png 2>/dev/null || true
+          FAIL=0
+          [ -f "$APP/Assets.car" ] || { echo "::error::Assets.car 가 없어요"; FAIL=1; }
+          [ -f "$APP/AppIcon60x60@2x.png" ] || { echo "::error::AppIcon60x60@2x.png 가 없어요"; FAIL=1; }
+          [ "$ICON_NAME" = "AppIcon" ] || { echo "::error::CFBundleIconName 이 AppIcon 이 아니에요"; FAIL=1; }
+          [ "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$PLIST")" = "$BUILD_NUMBER" ] || { echo "::error::빌드 번호가 실행 번호와 달라요"; FAIL=1; }
+          # 서명 검사는 하지 않는다: 이 아카이브는 일부러 서명 없이 만들었고, 서명은 내보내기 단계에서 한다.
+          exit $FAIL
+
+      - name: Export and upload (automatic Apple Distribution signing)
+        id: auto_export
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          set +x
+          LOG="$RUNNER_TEMP/export.log"
+          xcodebuild -exportArchive \
+            -archivePath "$ARCHIVE_PATH" \
+            -exportPath "$EXPORT_PATH" \
+            -exportOptionsPlist ci/ExportOptions.plist \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$KEY_PATH" \
+            -authenticationKeyID "$ASC_KEY_ID" \
+            -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
+            > "$LOG" 2>&1 || true
+          tail -40 "$LOG"
+          if grep -q "\*\* EXPORT SUCCEEDED \*\*" "$LOG"; then
+            echo "Uploaded CourtN $MARKETING_VERSION_INPUT ($BUILD_NUMBER) with automatic signing."
+            echo "App Store Connect 처리(TestFlight)에는 보통 몇 분~30분 걸려요."
+            exit 0
+          fi
+          # 업로드 단계(서명 후)에서 실패했다면 수동 서명으로 다시 해도 같은 오류가 나므로 여기서 멈춘다
+          if grep -qE "ITMS-[0-9]+|Upload succeeded|Uploaded package|Validation failed|Error uploading|bundle version must be higher|has already been (used|uploaded)" "$LOG"; then
+            echo "::error::서명은 됐지만 App Store Connect 업로드에서 실패했어요 (위 로그 확인)"
+            exit 1
+          fi
+          echo "::warning::자동 서명으로 내보내지 못했어요 → ASC API 임시 배포 인증서 · 프로파일로 수동 서명을 시도해요"
+          echo "manual=true" >> "$GITHUB_OUTPUT"
+
+      - name: Export and upload (fallback, temporary distribution certificate)
+        if: steps.auto_export.outputs.manual == 'true'
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          set +x
+          set -eo pipefail
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install --quiet --disable-pip-version-check cryptography
+
+          P12_PASSWORD=$(openssl rand -hex 24); echo "::add-mask::$P12_PASSWORD"; export P12_PASSWORD
+          KEYCHAIN_PASSWORD=$(openssl rand -hex 24); echo "::add-mask::$KEYCHAIN_PASSWORD"
+
+          # 1) 임시 배포 인증서(IOS_DISTRIBUTION) + App Store 프로파일(IOS_APP_STORE)
+          ASC_KEY_PATH="$KEY_PATH" "$RUNNER_TEMP/venv/bin/python" ci/asc_signing.py create \
+            --out "$SIGN_DIR" --bundle-id com.hanwool.courtn --name "CourtN CI $GITHUB_RUN_ID"
+          STATE="$SIGN_DIR/state.json"
+          CERT_SHA1=$("$RUNNER_TEMP/venv/bin/python" -c 'import json,sys; print(json.load(open(sys.argv[1]))["certificate_sha1"])' "$STATE")
+          PROFILE_UUID=$(security cms -D -i "$SIGN_DIR/profile.mobileprovision" | plutil -extract UUID raw -o - -)
+          echo "certificate SHA-1 $CERT_SHA1 · profile $PROFILE_UUID"
+
+          # 2) 임시 키체인에 인증서 · 키 넣기
+          security create-keychain -p "$KEYCHAIN_PASSWORD" "$SIGN_KEYCHAIN"
+          security set-keychain-settings -lut 21600 "$SIGN_KEYCHAIN"
+          security unlock-keychain -p "$KEYCHAIN_PASSWORD" "$SIGN_KEYCHAIN"
+          if curl -fsSL https://www.apple.com/certificateauthority/AppleWWDRCAG3.cer -o "$SIGN_DIR/AppleWWDRCAG3.cer"; then
+            security import "$SIGN_DIR/AppleWWDRCAG3.cer" -k "$SIGN_KEYCHAIN" > /dev/null || true
+          fi
+          security import "$SIGN_DIR/distribution.p12" -k "$SIGN_KEYCHAIN" -P "$P12_PASSWORD" \
+            -T /usr/bin/codesign -T /usr/bin/security -T /usr/bin/productbuild > /dev/null
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$KEYCHAIN_PASSWORD" "$SIGN_KEYCHAIN" > /dev/null
+          security list-keychains -d user -s "$SIGN_KEYCHAIN" $(security list-keychains -d user | tr -d '"')
+          security find-identity -v -p codesigning "$SIGN_KEYCHAIN"
+
+          # 3) 프로파일 설치
+          for d in "$HOME/Library/MobileDevice/Provisioning Profiles" "$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles"; do
+            mkdir -p "$d"
+            cp "$SIGN_DIR/profile.mobileprovision" "$d/$PROFILE_UUID.mobileprovision"
+          done
+          echo "$PROFILE_UUID" > "$SIGN_DIR/installed_profile_uuid"
+
+          # 4) 수동 서명 ExportOptions (나머지는 ci/ExportOptions.plist 와 같다)
+          PLIST="$RUNNER_TEMP/ExportOptions-manual.plist"
+          cp ci/ExportOptions.plist "$PLIST"
+          plutil -replace signingStyle -string manual "$PLIST"
+          plutil -replace signingCertificate -string "$CERT_SHA1" "$PLIST"
+          plutil -replace provisioningProfiles -json "{\"com.hanwool.courtn\":\"$PROFILE_UUID\"}" "$PLIST"
+          plutil -p "$PLIST"
+
+          # 5) 내보내기 + 업로드
+          rm -rf "$EXPORT_PATH"
+          LOG="$RUNNER_TEMP/export-manual.log"
+          xcodebuild -exportArchive \
+            -archivePath "$ARCHIVE_PATH" \
+            -exportPath "$EXPORT_PATH" \
+            -exportOptionsPlist "$PLIST" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$KEY_PATH" \
+            -authenticationKeyID "$ASC_KEY_ID" \
+            -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
+            > "$LOG" 2>&1 || true
+          tail -40 "$LOG"
+          if ! grep -q "\*\* EXPORT SUCCEEDED \*\*" "$LOG"; then
+            echo "::error::수동 서명 내보내기 · 업로드도 실패했어요 (위 로그 확인)"
+            exit 1
+          fi
+          echo "Uploaded CourtN $MARKETING_VERSION_INPUT ($BUILD_NUMBER) with a temporary distribution certificate."
+          echo "App Store Connect 처리(TestFlight)에는 보통 몇 분~30분 걸려요."
+
+      - name: Remove temporary signing (certificate · profile · keychain)
+        if: always()
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          set +x
+          if [ -f "$SIGN_DIR/state.json" ] && [ -x "$RUNNER_TEMP/venv/bin/python" ] && [ -f "$KEY_PATH" ]; then
+            ASC_KEY_PATH="$KEY_PATH" "$RUNNER_TEMP/venv/bin/python" ci/asc_signing.py cleanup --out "$SIGN_DIR" \
+              || echo "::warning::임시 인증서 · 프로파일을 지우지 못했어요. Certificates, Identifiers & Profiles 에서 'CourtN CI $GITHUB_RUN_ID' 를 직접 지워 주세요"
+          fi
+          if [ -f "$SIGN_DIR/installed_profile_uuid" ]; then
+            UUID=$(cat "$SIGN_DIR/installed_profile_uuid")
+            rm -f "$HOME/Library/MobileDevice/Provisioning Profiles/$UUID.mobileprovision" \
+                  "$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles/$UUID.mobileprovision"
+          fi
+          if [ -f "$SIGN_KEYCHAIN" ]; then security delete-keychain "$SIGN_KEYCHAIN" || true; fi
+          rm -rf "$SIGN_DIR"
+          echo "Temporary signing removed (if any was created)"
+
+      - name: Remove API key
+        if: always()
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          set +x
+          rm -f "$RUNNER_TEMP/AuthKey.p8"
+          # 로그 파일(아티팩트)에 키 ID · 발급자 ID 가 남지 않게 지운다
+          for f in "$RUNNER_TEMP/archive.log" "$RUNNER_TEMP/export.log" "$RUNNER_TEMP/export-manual.log"; do
+            [ -f "$f" ] || continue
+            if [ -n "$ASC_KEY_ID" ]; then sed -i '' -e "s/$ASC_KEY_ID/[ASC_KEY_ID]/g" "$f"; fi
+            if [ -n "$ASC_ISSUER_ID" ]; then sed -i '' -e "s/$ASC_ISSUER_ID/[ASC_ISSUER_ID]/g" "$f"; fi
+          done
+          echo "API key removed"
+
+      - name: Upload logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: testflight-logs
+          path: |
+            ${{ runner.temp }}/archive.log
+            ${{ runner.temp }}/export.log
+            ${{ runner.temp }}/export-manual.log
+          if-no-files-found: ignore
+          retention-days: 3

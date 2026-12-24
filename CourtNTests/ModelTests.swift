@@ -1,0 +1,105 @@
+import XCTest
+#if canImport(CourtNCore)
+@testable import CourtNCore
+#else
+@testable import CourtN
+#endif
+
+final class ModelTests: XCTestCase {
+    func testPairingIsAlwaysMutual() {
+        var p = Sample.players(4)
+        p.setPair(p[0].id, with: p[1].id)
+        p.setPair(p[2].id, with: p[0].id)
+        XCTAssertEqual(p.map(\.partnerID), [p[2].id, nil, p[0].id, nil])
+        p.removePlayer(p[0].id)
+        XCTAssertTrue(p.allSatisfy { $0.partnerID == nil })
+    }
+
+    func testRosterCopyHasNewIDsAndKeepsPairs() {
+        var p = Sample.players(3)
+        p.setPair(p[0].id, with: p[2].id)
+        p[1].attendance = Attendance(.late)
+        let copy = p.copiedForNewMeeting()
+        XCTAssertTrue(Set(copy.map(\.id)).isDisjoint(with: p.map(\.id)))
+        XCTAssertEqual(copy[0].partnerID, copy[2].id)
+        XCTAssertEqual(copy[1].attendance, .full)
+    }
+
+    func testMergeKeepsExistingInfo() {
+        var p = [Player(name: "한울", gender: .female, skill: 2.5)]
+        p.merge([Player(name: "한울", isGuest: true), Player(name: "재순")])
+        XCTAssertEqual(p.map(\.name), ["한울", "재순"])
+        XCTAssertEqual(p[0].skill, 2.5)
+        XCTAssertTrue(p[0].isGuest)
+    }
+
+    func testFeatureLimits() {
+        let mvp = FeatureLimits()
+        XCTAssertTrue(mvp.isProUnlocked)
+        XCTAssertTrue(mvp.allowsPlayers(count: 100))
+        XCTAssertTrue(mvp.allowsSavingRoster(existingCount: 50))
+        XCTAssertTrue(mvp.showsWatermark)
+
+        let free = FeatureLimits(isProUnlocked: false, mvpForcesWatermark: false)
+        XCTAssertTrue(free.allowsPlayers(count: 8))
+        XCTAssertFalse(free.allowsPlayers(count: 9))
+        XCTAssertTrue(free.allowsSavingRoster(existingCount: 0))
+        XCTAssertFalse(free.allowsSavingRoster(existingCount: 1))
+        XCTAssertTrue(free.showsWatermark)
+        XCTAssertFalse(FeatureLimits(isProUnlocked: true, mvpForcesWatermark: false).showsWatermark)
+    }
+
+    /// 홈 화면 이름(project.yml)과 앱 안 이름이 어긋나지 않게
+    func testDisplayNameMatchesProject() throws {
+        let project = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("project.yml")
+        let text = try String(contentsOf: project, encoding: .utf8)
+        XCTAssertTrue(text.contains("APP_DISPLAY_NAME: \(AppBrand.displayName)\n"))
+    }
+
+    func testFormats() {
+        XCTAssertEqual(Formats.won(0), "0원")
+        XCTAssertEqual(Formats.won(1_234_567), "1,234,567원")
+        XCTAssertEqual(Formats.signedWon(2_000), "+2,000원")
+        XCTAssertEqual(Formats.number(-1_000), "-1,000")
+        XCTAssertEqual(Formats.duration(150), "2시간 30분")
+        XCTAssertEqual(Formats.day(Sample.date, calendar: Sample.seoul), "12월 28일(월)")
+    }
+
+    // MARK: 저장 파일
+
+    private func temporaryFile() throws -> AppDataFile {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        addTeardownBlock { try? FileManager.default.removeItem(at: folder) }
+        return AppDataFile(url: folder.appendingPathComponent("courtn.json"))
+    }
+
+    func testSaveAndLoadRoundTrip() throws {
+        let file = try temporaryFile()
+        XCTAssertEqual(try file.load(), .empty)
+        var players = Sample.players(9)
+        players.setPair(players[0].id, with: players[1].id)
+        var data = AppData()
+        data.current = Meeting(name: "루키즈", date: Sample.date, courtFee: 1, players: players, settlement: .init(partialDiscount: .amount(3_000)))
+        data.current.schedule = try BracketGenerator.generate(players: players, courts: 2, rounds: 3, mode: .mixed, seed: 1)
+        data.current.paidPlayerIDs = [players[3].id]
+        data.rosters = [SavedRoster(name: "럽포", players: players, updatedAt: Sample.date)]
+        data.account = BankAccount(bank: "은행", number: "1", holder: "총무")
+        try file.save(data)
+        XCTAssertEqual(try file.load(), .loaded(data))
+    }
+
+    func testDamagedFileIsKept() throws {
+        let file = try temporaryFile()
+        try Data("{깨짐".utf8).write(to: file.url)
+        guard case .damaged(let kept) = try file.load() else { return XCTFail("깨진 파일로 알아채지 못했어요") }
+        XCTAssertEqual(try Data(contentsOf: kept), Data("{깨짐".utf8))
+        XCTAssertEqual(try file.load(), .empty)
+    }
+
+    func testNewerVersionIsNotRead() throws {
+        var data = AppData()
+        data.formatVersion = 99
+        XCTAssertThrowsError(try AppDataFile.decode(AppDataFile.encode(data)))
+    }
+}

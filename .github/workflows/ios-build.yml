@@ -1,0 +1,125 @@
+# GitHub 의 Mac 서버에서 빌드 · 단위 테스트 · UI 테스트를 돌리고, 화면 캡처를 screenshots 브랜치에 올린다.
+# 서명 없이 시뮬레이터용으로만 빌드한다. TestFlight 는 testflight.yml (수동 실행).
+
+name: iOS build check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ios-build-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-26-intel
+    timeout-minutes: 120
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Install XcodeGen 2.49.1 (release zip)
+        run: ci/install_xcodegen.sh
+
+      - name: Generate Xcode project
+        run: |
+          xcodebuild -version
+          xcodegen generate
+
+      - name: Build app and tests (no signing)
+        run: |
+          mkdir -p "$RUNNER_TEMP/shots"
+          xcodebuild build-for-testing \
+            -project CourtN.xcodeproj -scheme CourtNCI \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath "$RUNNER_TEMP/dd" \
+            CODE_SIGNING_ALLOWED=NO > "$RUNNER_TEMP/build.log" 2>&1 || true
+          grep -E "(error|warning):.*" "$RUNNER_TEMP/build.log" | sort -u | head -60 | tee "$RUNNER_TEMP/shots/build-messages.txt" || true
+          grep -q "\*\* TEST BUILD SUCCEEDED \*\*" "$RUNNER_TEMP/build.log" || { tail -40 "$RUNNER_TEMP/build.log"; exit 1; }
+
+      - name: Boot iPhone simulator
+        run: |
+          read -r UDID DEVICE < <(xcrun simctl list devices available -j | python3 -c '
+          import json, sys
+          for runtime, devices in sorted(json.load(sys.stdin)["devices"].items(), reverse=True):
+              if "iOS" in runtime:
+                  for d in devices:
+                      if d["name"].startswith("iPhone"):
+                          print(d["udid"], d["name"].replace(" ", "_"), runtime.split(".")[-1]); raise SystemExit
+          ')
+          echo "UDID=$UDID" >> "$GITHUB_ENV"
+          echo "DEVICE=$DEVICE" >> "$GITHUB_ENV"
+          xcrun simctl boot "$UDID"
+          xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl spawn "$UDID" defaults write -g AppleLanguages -array ko
+          xcrun simctl spawn "$UDID" defaults write -g AppleLocale ko_KR
+          # 하드웨어 키보드가 연결된 것으로 보면 화면 키보드가 나오지 않는다
+          defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool false
+          xcrun simctl status_bar "$UDID" override --time "9:41" --batteryState charged --batteryLevel 100 || true
+
+      - name: Unit tests (parser · bracket · settlement)
+        id: unit
+        timeout-minutes: 20
+        run: |
+          xcodebuild test-without-building \
+            -project CourtN.xcodeproj -scheme CourtNCI -destination "id=$UDID" \
+            -derivedDataPath "$RUNNER_TEMP/dd" -only-testing:CourtNTests \
+            CODE_SIGNING_ALLOWED=NO > "$RUNNER_TEMP/unit.log" 2>&1 || true
+          grep -E "Test [Cc]ase|error:|Executed|\*\* TEST" "$RUNNER_TEMP/unit.log" | tee "$RUNNER_TEMP/shots/unit-results.txt" | tail -80
+          grep -q "\*\* TEST EXECUTE SUCCEEDED \*\*" "$RUNNER_TEMP/unit.log"
+
+      - name: UI tests
+        id: ui
+        if: always() && steps.unit.outcome != 'skipped'
+        timeout-minutes: 75
+        run: |
+          export TEST_RUNNER_UITEST_SCREENSHOT_DIR="$RUNNER_TEMP/shots"
+          xcodebuild test-without-building \
+            -project CourtN.xcodeproj -scheme CourtNCI -destination "id=$UDID" \
+            -derivedDataPath "$RUNNER_TEMP/dd" -only-testing:CourtNUITests \
+            -retry-tests-on-failure -test-iterations 2 \
+            -resultBundlePath "$RUNNER_TEMP/UITests.xcresult" \
+            CODE_SIGNING_ALLOWED=NO > "$RUNNER_TEMP/ui.log" 2>&1 || true
+          grep -E "Test [Cc]ase|error:|Executed|\*\* TEST" "$RUNNER_TEMP/ui.log" | tee "$RUNNER_TEMP/shots/ui-results.txt" | tail -60
+          grep -q "\*\* TEST EXECUTE SUCCEEDED \*\*" "$RUNNER_TEMP/ui.log"
+
+      - name: Publish screenshots to the screenshots branch
+        if: always() && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          UNIT: ${{ steps.unit.outcome }}
+          UI: ${{ steps.ui.outcome }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          cd "$RUNNER_TEMP/shots" || exit 0
+          {
+            echo "# 코트N 화면 캡처"; echo
+            echo "- 커밋: ${HEAD_SHA::7} · 기기: ${DEVICE:-없음} 시뮬레이터"
+            echo "- 단위 테스트: ${UNIT:-실행 안 됨} · UI 테스트: ${UI:-실행 안 됨}"; echo
+            echo "이름과 계좌는 테스트가 넣은 예시예요."; echo
+            for f in *.png; do [ -f "$f" ] && printf '### %s\n<img src="%s" width="300">\n\n' "${f%.png}" "$f"; done
+          } > README.md
+          git init -q -b screenshots
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Screenshots for ${HEAD_SHA::7}"
+          git push -q -f "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" screenshots
+
+      - name: Upload logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: logs
+          path: |
+            ${{ runner.temp }}/*.log
+            ${{ runner.temp }}/shots
+            ${{ runner.temp }}/UITests.xcresult
+          if-no-files-found: ignore
+          retention-days: 3
