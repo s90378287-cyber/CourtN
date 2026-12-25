@@ -26,9 +26,9 @@ jobs:
       matrix:
         include:
           - group: 1
-            tests: testAddPlayersByTouch testMeetingAndRoster testTypedNamesAndArchive testDarkMode
+            tests: testAddPlayersByTouch testMeetingAndRoster testTypedNamesAndArchive testDarkMode testPersonalExpenses
           - group: 2
-            tests: testSplash testBracketAndScore testShareImage testSettlement
+            tests: testSplash testBracketAndScore testShareImage testSettlement testNoticeEdit
 
     steps:
       - uses: actions/checkout@v5

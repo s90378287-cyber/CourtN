@@ -3,7 +3,7 @@ import UIKit
 
 @main
 struct CourtNApp: App {
-    @State private var store = CourtStore(file: LaunchOptions.dataFile)
+    @State private var store = CourtStore(file: LaunchOptions.dataFile, defaults: LaunchOptions.defaults)
     @State private var showsSplash = !LaunchOptions.skipsSplash
     @Environment(\.scenePhase) private var scenePhase
 

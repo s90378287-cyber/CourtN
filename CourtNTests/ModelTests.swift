@@ -26,9 +26,9 @@ final class ModelTests: XCTestCase {
     }
 
     func testMergeKeepsExistingInfo() {
-        var p = [Player(name: "한울", gender: .female, skill: 2.5)]
-        p.merge([Player(name: "한울", isGuest: true), Player(name: "재순")])
-        XCTAssertEqual(p.map(\.name), ["한울", "재순"])
+        var p = [Player(name: "서연", gender: .female, skill: 2.5)]
+        p.merge([Player(name: "서연", isGuest: true), Player(name: "지훈")])
+        XCTAssertEqual(p.map(\.name), ["서연", "지훈"])
         XCTAssertEqual(p[0].skill, 2.5)
         XCTAssertTrue(p[0].isGuest)
     }
@@ -85,10 +85,10 @@ final class ModelTests: XCTestCase {
         var players = Sample.players(9)
         players.setPair(players[0].id, with: players[1].id)
         var data = AppData()
-        data.current = Meeting(name: "루키즈", date: Sample.date, courtFee: 1, players: players, settlement: .init(partialDiscount: .amount(3_000)))
+        data.current = Meeting(name: "우리모임", date: Sample.date, courtFee: 1, players: players, settlement: .init(partialDiscount: .amount(3_000)))
         data.current.schedule = try BracketGenerator.generate(players: players, courts: 2, rounds: 3, mode: .mixed, seed: 1)
         data.current.paidPlayerIDs = [players[3].id]
-        data.rosters = [SavedRoster(name: "럽포", players: players, updatedAt: Sample.date)]
+        data.rosters = [SavedRoster(name: "평일모임", players: players, updatedAt: Sample.date)]
         data.account = BankAccount(bank: "은행", number: "1", holder: "총무")
         try file.save(data)
         XCTAssertEqual(try file.load(), .loaded(data))
@@ -105,6 +105,39 @@ final class ModelTests: XCTestCase {
         let old = String(decoding: saved, as: UTF8.self).replacingOccurrences(of: #",\s*"usesSkill" : false"#, with: "", options: .regularExpression)
         XCTAssertFalse(old.contains("usesSkill"))
         XCTAssertTrue(try AppDataFile.decode(Data(old.utf8)).current.bracketOptions.usesSkill)
+    }
+
+    func testCustomNoticeIsSavedAndOldFilesHaveNone() throws {
+        var data = AppData()
+        data.current.customNotice = "8시까지 부탁해요"
+        let saved = try AppDataFile.encode(data)
+        XCTAssertEqual(try AppDataFile.decode(saved).current.customNotice, "8시까지 부탁해요")
+
+        // 고치지 않으면 키를 쓰지 않으므로 이 기능이 생기기 전 파일과 모양이 같다
+        let old = try AppDataFile.encode(AppData())
+        XCTAssertFalse(String(decoding: old, as: UTF8.self).contains("customNotice"))
+        XCTAssertNil(try AppDataFile.decode(old).current.customNotice)
+    }
+
+    func testPersonalExpensesAreSavedAndOldFilesHaveNone() throws {
+        var data = AppData()
+        data.current = Meeting(name: "우리모임", date: Sample.date, courtFee: 80_000, players: Sample.players(4))
+        data.current.paidPlayerIDs = [data.current.players[0].id]
+        data.current.customNotice = "8시까지 부탁해요"
+        data.current.settlement = .init(rounding: .thousand, guestSurcharge: 2_000, partialDiscount: .percent(30))
+        // 이 기능이 생기기 전 파일: 두 키가 없다
+        var json = try XCTUnwrap(JSONSerialization.jsonObject(with: AppDataFile.encode(data)) as? [String: Any])
+        var current = try XCTUnwrap(json["current"] as? [String: Any])
+        var settlement = try XCTUnwrap(current["settlement"] as? [String: Any])
+        XCTAssertNotNil(current.removeValue(forKey: "personalExpenses"))
+        XCTAssertNotNil(settlement.removeValue(forKey: "usesPartialDiscount"))
+        current["settlement"] = settlement
+        json["current"] = current
+        XCTAssertEqual(try AppDataFile.decode(JSONSerialization.data(withJSONObject: json)), data)
+
+        data.current.personalExpenses = [PersonalExpense(playerID: data.current.players[1].id, label: "캔볼", amount: 9_000)]
+        data.current.settlement.usesPartialDiscount = false
+        XCTAssertEqual(try AppDataFile.decode(AppDataFile.encode(data)), data)
     }
 
     func testGuideCoversLevelsInOrder() {

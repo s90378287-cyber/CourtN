@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// 카톡 명단을 한 번에 넣는 보조 시트
+/// 복사한 명단을 한 번에 넣는 보조 시트
 struct RosterPasteSheet: View {
     @Environment(CourtStore.self) private var store
     @Environment(\.dismiss) private var dismiss
@@ -10,11 +10,21 @@ struct RosterPasteSheet: View {
     @State private var pending: ParsedRoster?
     @FocusState private var isFocused: Bool
 
+    private static let placeholder = """
+    형식 신경 쓰지 않고 붙여 넣으면 자동으로 인식해요.
+
+    예)
+    민수
+    이서연 여 2.5
+    박지훈 게스트
+    (이름만 적어도, 성별·실력·게스트를 같이 적어도 돼요)
+    """
+
     var body: some View {
         NavigationStack {
             ScrollView { card.padding(CNSpace.l) }
                 .cnScreen()
-                .navigationTitle("카톡 명단 붙여넣기")
+                .navigationTitle("명단 붙여넣기")
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) { Button("닫기") { dismiss() }.accessibilityIdentifier("paste.close") }
@@ -29,7 +39,7 @@ struct RosterPasteSheet: View {
     private var card: some View {
         CNCard {
             HStack {
-                Text("단톡방 명단을 그대로 넣어 주세요").font(.subheadline).foregroundStyle(CNColor.subtext)
+                Text("명단을 자유롭게 붙여 넣어 주세요").font(.subheadline).foregroundStyle(CNColor.subtext)
                 Spacer()
                 PasteButton(payloadType: String.self) { strings in
                     let pasted = strings.joined(separator: "\n")
@@ -52,7 +62,7 @@ struct RosterPasteSheet: View {
                     .padding(.vertical, CNSpace.xs)
                     .accessibilityIdentifier("roster.text")
                 if text.isEmpty {
-                    Text("1. 김한울(여/2.5)\n2. 장재순(남/3.0)\n3. 박아름 게스트\n\n한울, 아름, 지원처럼 이름만 적어도 돼요")
+                    Text(Self.placeholder)
                         .font(.body)
                         .foregroundStyle(CNColor.subtext.opacity(0.7))
                         .padding(.horizontal, CNSpace.m)
@@ -61,7 +71,7 @@ struct RosterPasteSheet: View {
                         .accessibilityHidden(true)
                 }
             }
-            .frame(height: 220)
+            .frame(height: 260)
             .background(CNColor.field, in: RoundedRectangle(cornerRadius: CNRadius.field))
 
             Button("선수로 바꾸기", action: parse)

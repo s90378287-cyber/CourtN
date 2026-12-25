@@ -2,7 +2,7 @@ import Photos
 import SwiftUI
 import UIKit
 
-/// 대진표 이미지 미리보기 → 카톡 공유 · 사진 앱 저장
+/// 대진표 이미지 미리보기 → 공유 · 사진 앱 저장
 struct ShareBracketSheet: View {
     @Environment(CourtStore.self) private var store
     @Environment(\.dismiss) private var dismiss
@@ -36,7 +36,7 @@ struct ShareBracketSheet: View {
                     Button { Task { await save() } } label: { Label("사진에 저장", systemImage: "square.and.arrow.down") }
                         .buttonStyle(CNSecondaryButtonStyle())
                         .accessibilityIdentifier("share.save")
-                    Button { showsActivity = true } label: { Label("카톡 공유", systemImage: "square.and.arrow.up") }
+                    Button { showsActivity = true } label: { Label("공유하기", systemImage: "square.and.arrow.up") }
                         .buttonStyle(CNPrimaryButtonStyle())
                         .accessibilityIdentifier("share.send")
                 }

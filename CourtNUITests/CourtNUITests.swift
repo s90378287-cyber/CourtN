@@ -1,22 +1,22 @@
 import XCTest
 
 /// 사람이 쓰듯 앱을 조작하는 테스트. 실제 기록과 떨어진 임시 파일(UITEST_SANDBOX)만 쓴다.
-/// 이름은 모두 개발 지침에 적힌 예시다. 단계별 화면은 UITEST_SCREENSHOT_DIR 에 PNG 로 남긴다.
+/// 이름은 모두 지어낸 것이다. 단계별 화면은 UITEST_SCREENSHOT_DIR 에 PNG 로 남긴다.
 final class CourtNUITests: XCTestCase {
     private var app: XCUIApplication!
 
     private static let roster = """
-    🎾 루키즈 월요 정모
-    장소: 올림픽공원
-    1. 김한울(여/2.5)
-    2. 장재순(남/3.0)
-    3. 박아름 게스트
-    4. 최지원 남 3.5
-    5. 이도윤(남/2.0) 지각
-    6. 정민지(여/3.0)
-    7. 한서준(남/중)
-    8. 윤하은 여 2.0
-    9. 오지호(남/4.0)
+    🎾 우리모임 월요 정모
+    장소: 중앙코트
+    1. 이서연(여/2.5)
+    2. 박지훈(남/3.0)
+    3. 김하늘 게스트
+    4. 최유진 남 3.5
+    5. 정우진(남/2.0) 지각
+    6. 강수아(여/3.0)
+    7. 한준호(남/중)
+    8. 윤소라 여 2.0
+    9. 오태민(남/4.0)
     """
 
     override func setUp() {
@@ -71,19 +71,19 @@ final class CourtNUITests: XCTestCase {
         // 한 명: 이름 + 성별 → 저장 및 계속 추가
         add.tap()
         let name = element("edit.name")
-        type("김한울", into: name)
+        type("이서연", into: name)
         segment("여").tap()
         shot("02-add-player")
         element("edit.saveNext").tap()
-        XCTAssertTrue(waitForLabel(element("edit.added"), containing: "김한울"), "이어서 추가되지 않았어요")
+        XCTAssertTrue(waitForLabel(element("edit.added"), containing: "이서연"), "이어서 추가되지 않았어요")
 
         // 두 명째: 이름 + 엔터
-        type("장재순", into: name)
+        type("박지훈", into: name)
         name.typeText("\n")
-        XCTAssertTrue(waitForLabel(element("edit.added"), containing: "장재순"), "엔터로 추가되지 않았어요")
+        XCTAssertTrue(waitForLabel(element("edit.added"), containing: "박지훈"), "엔터로 추가되지 않았어요")
 
         // 세 명째: 나머지 옵션도 모두 눌러서 고르고 저장
-        type("박아름", into: name)
+        type("김하늘", into: name)
         drag(from: 0.4, to: 0.3)  // 화면을 밀면 키보드가 내려간다
         XCTAssertTrue(wait { !self.app.keyboards.firstMatch.exists }, "키보드가 내려가지 않아요")
         XCTAssertFalse(segment("여").isSelected, "앞 선수의 성별이 남아 있어요")
@@ -91,7 +91,7 @@ final class CourtNUITests: XCTestCase {
         app.switches["edit.guest"].firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.93, dy: 0.5)).tap()
         segment("지각").tap()
         scrolled("edit.pair").tap()
-        let partner = app.buttons["김한울"].firstMatch
+        let partner = app.buttons["이서연"].firstMatch
         XCTAssertTrue(partner.waitForExistence(timeout: 15), "페어 목록이 안 열렸어요")
         partner.tap()
         XCTAssertTrue(wait { self.segment("지각").isSelected })
@@ -99,47 +99,54 @@ final class CourtNUITests: XCTestCase {
         element("edit.save").tap()
 
         XCTAssertTrue(waitForLabel(element("roster.count"), containing: "3명"))
-        XCTAssertTrue(element("player.김한울.gender").label.contains("여"))
-        XCTAssertTrue(element("player.박아름.gender").label.contains("남"))
-        XCTAssertTrue(element("player.박아름.guest").isSelected)
-        XCTAssertTrue(element("player.박아름.attendance").label.contains("지각 50%"))
-        XCTAssertTrue(element("player.박아름.pair").label.contains("김한울"))
+        XCTAssertTrue(element("player.이서연.gender").label.contains("여"))
+        XCTAssertTrue(element("player.김하늘.gender").label.contains("남"))
+        XCTAssertTrue(element("player.김하늘.guest").isSelected)
+        XCTAssertTrue(element("player.김하늘.attendance").label.contains("지각 50%"))
+        XCTAssertTrue(element("player.김하늘.pair").label.contains("이서연"))
+        for chip in ["gender", "attendance", "pair"] {
+            XCTAssertTrue(element("player.김하늘.\(chip)").isSelected, "\(chip) 칩이 선택으로 읽히지 않아요")
+        }
+        XCTAssertFalse(element("player.김하늘.skill").isSelected)
+        XCTAssertFalse(element("player.박지훈.guest").isSelected)
+        let pairFrame = element("player.김하늘.pair").frame, guestFrame = element("player.김하늘.guest").frame
+        XCTAssertTrue(guestFrame.minX >= pairFrame.maxX || guestFrame.minY >= pairFrame.maxY, "게스트 칩이 맨 끝이 아니에요")
         shot("02c-player-list")
 
         // 목록에서 선수를 누르면 같은 시트로 고친다
-        scrolled("player.장재순").tap()
+        scrolled("player.박지훈").tap()
         XCTAssertTrue(app.navigationBars["선수 고치기"].waitForExistence(timeout: 15), "고치기 시트가 안 열렸어요")
         XCTAssertFalse(element("edit.saveNext").exists)
         segment("남").tap()
         shot("02d-edit-player")
         element("edit.save").tap()
-        XCTAssertTrue(waitForLabel(element("player.장재순.gender"), containing: "남"), "고친 성별이 반영되지 않았어요")
+        XCTAssertTrue(waitForLabel(element("player.박지훈.gender"), containing: "남"), "고친 성별이 반영되지 않았어요")
 
         // 게스트는 목록에서 한 번에
-        let guest = scrolled("player.장재순.guest")
+        let guest = scrolled("player.박지훈.guest")
         guest.tap()
         XCTAssertTrue(wait { guest.isSelected })
     }
 
-    // MARK: - 모임 정보 입력 → 카톡 복붙 시트 → 칩 · NTRP
+    // MARK: - 모임 정보 입력 → 명단 복붙 시트 → 칩 · NTRP
 
     func testMeetingAndRoster() throws {
         launch(sandbox: "meeting", roster: Self.roster)
         XCTAssertTrue(element("meeting.name").waitForExistence(timeout: 60))
-        type("루키즈", into: scrolled("meeting.name"))
+        type("우리모임", into: scrolled("meeting.name"))
         dismissKeyboard()
-        type("올림픽공원", into: scrolled("meeting.court"))
+        type("중앙코트", into: scrolled("meeting.court"))
         dismissKeyboard()  // 키보드가 아래 칸을 가리지 않게
         type("80000", into: scrolled("meeting.courtFee"))
         dismissKeyboard()
         type("16000", into: scrolled("meeting.ballFee"))
         dismissKeyboard()
         importRoster(shots: true)
-        XCTAssertTrue(scrolled("player.박아름.guest").isSelected, "게스트로 읽어야 해요")
+        XCTAssertTrue(scrolled("player.김하늘.guest").isSelected, "게스트로 읽어야 해요")
         shot("03-player-cards")
 
         // 칩 한 번으로 성별 바꾸기
-        let gender = element("player.박아름.gender")
+        let gender = element("player.김하늘.gender")
         XCTAssertTrue(gender.label.contains("미정"))
         gender.tap()
         XCTAssertTrue(waitForLabel(gender, containing: "남"))
@@ -147,7 +154,7 @@ final class CourtNUITests: XCTestCase {
         XCTAssertTrue(waitForLabel(gender, containing: "여"))
 
         // NTRP 가이드 → 끄면 실력 칩이 사라지고, 켜면 입력해 둔 값이 그대로 돌아온다
-        XCTAssertTrue(element("player.박아름.skill").exists)
+        XCTAssertTrue(element("player.김하늘.skill").exists)
         scrolled("skill.guide").tap()  // 모임 정보는 선수 목록 아래에 있다
         XCTAssertTrue(element("guide.close").waitForExistence(timeout: 15), "NTRP 가이드가 안 열렸어요")
         shot("03c-ntrp-guide")
@@ -155,10 +162,10 @@ final class CourtNUITests: XCTestCase {
         XCTAssertTrue(wait { !self.element("guide.close").exists })
         let toggle = app.switches["skill.toggle"].firstMatch
         toggle.tap()
-        XCTAssertTrue(wait { !self.element("player.박아름.skill").exists }, "NTRP를 껐는데 실력 칩이 남아 있어요")
+        XCTAssertTrue(wait { !self.element("player.김하늘.skill").exists }, "NTRP를 껐는데 실력 칩이 남아 있어요")
         toggle.tap()
-        XCTAssertTrue(wait { self.element("player.장재순.skill").exists })
-        XCTAssertTrue(element("player.장재순.skill").label.contains("3.0"))
+        XCTAssertTrue(wait { self.element("player.박지훈.skill").exists })
+        XCTAssertTrue(element("player.박지훈.skill").label.contains("3.0"))
     }
 
     // MARK: - 대진표: 옵션 → 만들기 → NTRP 끄기 → 맞교체 → 점수
@@ -187,7 +194,7 @@ final class CourtNUITests: XCTestCase {
         XCTAssertTrue(wait { gap.exists }, "NTRP를 다시 켰는데 팀 실력 차가 없어요")
 
         // 눌러서 맞교체: 쉬는 선수(1라운드의 지각 선수) ↔ 코트 선수
-        let late = scrolled("seat.1.이도윤")
+        let late = scrolled("seat.1.정우진")
         late.tap()
         XCTAssertTrue(wait { late.isSelected }, "고른 선수가 표시되지 않아요")
         shot("05-swap-picked")
@@ -236,18 +243,18 @@ final class CourtNUITests: XCTestCase {
         scrolled("settle.account").tap()
         type("코트은행", into: element("account.bank"))
         type("123-456-7890", into: element("account.number"))
-        type("김한울", into: element("account.holder"))
+        type("이서연", into: element("account.holder"))
         element("account.save").tap()
         let notice = element("settle.notice")
-        XCTAssertTrue(waitForLabel(notice, containing: "코트은행 123-456-7890 (김한울)"))
+        XCTAssertTrue(waitForLabel(notice, containing: "코트은행 123-456-7890 (이서연)"))
         // (96,000 − 2,000) ÷ 8.5 = 11,058.8 → 11,100 · 게스트 13,100 · 지각 5,600
-        for expected in ["총 96,000원", "1인 11,100원", "게스트 13,100원 (박아름)", "지각 5,600원 (이도윤)"] {
+        for expected in ["총 96,000원", "1인 11,100원", "게스트 13,100원 (김하늘)", "지각 5,600원 (정우진)"] {
             XCTAssertTrue(notice.label.contains(expected), "\(expected) 없음: \(notice.label)")
         }
         shot("09-settlement-notice", scrollTo: element("settle.copy"))
         scrolled("settle.copy").tap()
         XCTAssertTrue(element("toast").waitForExistence(timeout: 10))
-        let pay = scrolled("pay.김한울")
+        let pay = scrolled("pay.이서연")
         pay.tap()
         XCTAssertTrue(wait { pay.isSelected })
         shot("10-payments")
@@ -264,6 +271,135 @@ final class CourtNUITests: XCTestCase {
         XCTAssertTrue(waitForLabel(element("settle.unpaid"), containing: "미입금 8명"), "기록이 남아 있지 않아요")
     }
 
+    // MARK: - 정산 공지: 길게 눌러 고치기 → 비용이 바뀌어도 유지 → 고친 그대로 복사 → 원래대로
+
+    func testNoticeEdit() throws {
+        launch(sandbox: "notice", roster: Self.roster, seed: "players")
+        XCTAssertTrue(app.tabBars.buttons["정산"].waitForExistence(timeout: 60))
+        app.tabBars.buttons["정산"].tap()
+        let notice = element("settle.notice")
+        XCTAssertTrue(notice.waitForExistence(timeout: 20))
+        XCTAssertTrue(notice.label.contains("입금 후 알려 주세요"))
+        shot("09b-notice-auto", scrollTo: element("settle.copy"))
+
+        // 길게 눌러 고치기
+        notice.press(forDuration: 1.5)
+        let editor = element("notice.text")
+        let mine = "8시까지 부탁해요"
+        type(mine, into: editor)
+        shot("09c-notice-editing")
+        element("notice.save").tap()
+        XCTAssertTrue(waitForLabel(notice, containing: mine), "고친 문구가 보이지 않아요")
+        XCTAssertTrue(element("settle.noticeEdited").exists)
+        shot("09d-notice-edited")
+
+        // 비용이 바뀌어도 고친 문구는 그대로
+        scrollUp(to: element("settle.guest.3000"))
+        element("settle.guest.3000").tap()
+        XCTAssertTrue(waitForLabel(element("settle.base"), containing: "11,000원"))
+        XCTAssertTrue(notice.label.contains(mine), "고친 문구가 사라졌어요")
+        XCTAssertFalse(notice.label.contains("게스트 14,000원"))
+
+        // 고친 그대로 복사되는지: 명단 붙여넣기 칸에 붙여 본다
+        scrolled("settle.copy").tap()
+        XCTAssertTrue(element("toast").waitForExistence(timeout: 10))
+        app.tabBars.buttons["오늘 모임"].tap()
+        element("roster.paste").tap()
+        let paste = app.buttons["붙여넣기"].firstMatch
+        XCTAssertTrue(paste.waitForExistence(timeout: 15))
+        paste.tap()
+        XCTAssertTrue(wait { (self.element("roster.text").value as? String ?? "").contains(mine) }, "고친 문구가 복사되지 않았어요")
+        element("paste.close").tap()
+        XCTAssertTrue(wait { !self.element("roster.text").exists })
+
+        // 원래대로: 바뀐 비용으로 새로 만든 문구
+        app.tabBars.buttons["정산"].tap()
+        scrollUp(to: element("settle.editNotice"))
+        element("settle.editNotice").tap()
+        XCTAssertTrue(element("notice.reset").waitForExistence(timeout: 15), "수정 시트가 안 열렸어요")
+        element("notice.reset").tap()
+        element("notice.save").tap()
+        XCTAssertTrue(waitForLabel(notice, containing: "게스트 14,000원 (김하늘)"), "최신 자동 문구로 돌아가지 않았어요")
+        XCTAssertFalse(notice.label.contains(mine))
+        XCTAssertFalse(element("settle.noticeEdited").exists)
+        shot("09e-notice-restored")
+    }
+
+    // MARK: - 개인 지출: 선수 · 항목 · 금액 → 공제 → 최근 항목 제안 → 지각 차등 끄기 → 지우기
+
+    func testPersonalExpenses() throws {
+        launch(sandbox: "expense", roster: Self.roster, seed: "players")
+        XCTAssertTrue(app.tabBars.buttons["정산"].waitForExistence(timeout: 60))
+        app.tabBars.buttons["정산"].tap()
+        XCTAssertTrue(element("settle.unpaid").waitForExistence(timeout: 20))
+
+        addExpense(player: "박지훈", label: "캔볼", amount: "9000", shotName: "16-expense-sheet")
+        XCTAssertTrue(waitForLabel(element("expense.박지훈.캔볼"), containing: "9,000원"), "개인 지출이 추가되지 않았어요")
+        // 105,000 ÷ 8.5 = 12,352.9 → 12,400 · 박지훈 3,352.9 → 3,400 · 지각 6,176.4 → 6,200
+        let notice = element("settle.notice")
+        for expected in ["총 105,000원", "캔볼 9,000(박지훈)", "1인 12,400원", "박지훈 3,400원 (캔볼 9,000 공제)", "지각 6,200원 (정우진)"] {
+            XCTAssertTrue(waitForLabel(notice, containing: expected), "\(expected) 없음: \(notice.label)")
+        }
+
+        // 여러 명
+        addExpense(player: "이서연", label: "그립", amount: "5000")
+        XCTAssertTrue(waitForLabel(element("expense.이서연.그립"), containing: "5,000원"))
+        shot("16b-expense-list")
+        checkRecentLabels(["그립", "캔볼"])
+
+        // 차등 끄기: 110,000 ÷ 9 = 12,222.2 → 12,300
+        _ = scrolled("settle.partialToggle")
+        app.switches["settle.partialToggle"].firstMatch.tap()
+        XCTAssertTrue(wait { !notice.label.contains("지각") }, "차등을 껐는데 지각 줄이 남아 있어요: \(notice.label)")
+        for expected in ["1인 12,300원", "이서연 7,300원 (그립 5,000 공제)", "박지훈 3,300원 (캔볼 9,000 공제)"] {
+            XCTAssertTrue(notice.label.contains(expected), "\(expected) 없음: \(notice.label)")
+        }
+        shot("16c-expense-notice", scrollTo: element("settle.copy"))
+        XCTAssertTrue(scrolled("pay.박지훈").label.contains("캔볼 9,000 공제"))
+        shot("16d-expense-payments")
+
+        // 모두 지우면 카드가 사라진다
+        for key in ["박지훈.캔볼", "이서연.그립"] {
+            scrollUp(to: element("expense.\(key).delete"))
+            element("expense.\(key).delete").tap()
+            XCTAssertTrue(wait { !self.element("expense.\(key)").exists }, "\(key) 지출이 안 지워졌어요")
+        }
+        XCTAssertTrue(waitForLabel(notice, containing: "총 96,000원"))
+        XCTAssertFalse(notice.label.contains("공제"))
+    }
+
+    /// 저장한 항목만 최근순으로 제안하고, 누르면 칸에 채워지는지
+    private func checkRecentLabels(_ labels: [String]) {
+        scrolled("settle.addExpense").tap()
+        let field = element("expense.label")
+        XCTAssertTrue(field.waitForExistence(timeout: 15), "개인 지출 시트가 안 열렸어요")
+        field.tap()
+        let chips = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "expense.recent."))
+        XCTAssertTrue(element("expense.recent.\(labels[0])").waitForExistence(timeout: 20), "최근 항목이 안 보여요")
+        XCTAssertEqual(chips.allElementsBoundByIndex.map(\.identifier), labels.map { "expense.recent.\($0)" })
+        shot("16e-expense-recent")
+        element("expense.recent.\(labels[0])").tap()
+        XCTAssertTrue(wait { field.value as? String == labels[0] }, "누른 항목이 칸에 안 들어갔어요")
+        XCTAssertTrue(wait { chips.count == 0 }, "다 채웠는데 제안이 남아 있어요")
+        app.buttons["취소"].firstMatch.tap()
+        XCTAssertTrue(wait { !self.element("expense.save").exists }, "개인 지출 시트가 안 닫혔어요")
+    }
+
+    private func addExpense(player: String, label: String, amount: String, shotName: String? = nil) {
+        scrolled("settle.addExpense").tap()
+        XCTAssertTrue(element("expense.player").waitForExistence(timeout: 15), "개인 지출 시트가 안 열렸어요")
+        element("expense.player").tap()
+        let choice = app.buttons[player].firstMatch
+        XCTAssertTrue(choice.waitForExistence(timeout: 15), "선수 목록이 안 열렸어요")
+        choice.tap()
+        XCTAssertTrue(wait { self.element("expense.label").isHittable })
+        type(label, into: element("expense.label"))
+        type(amount, into: element("expense.amount"))
+        if let shotName { shot(shotName) }
+        element("expense.save").tap()
+        XCTAssertTrue(wait { !self.element("expense.save").exists }, "개인 지출 시트가 안 닫혔어요")
+    }
+
     // MARK: - 직접 타이핑 + 보관함 저장 · 불러오기
 
     func testTypedNamesAndArchive() throws {
@@ -271,7 +407,7 @@ final class CourtNUITests: XCTestCase {
         XCTAssertTrue(element("meeting.name").waitForExistence(timeout: 60))
         shot("12-empty")
         element("roster.paste").tap()
-        type("한울, 아름, 지원, 재순", into: element("roster.text"))
+        type("서연, 하늘, 유진, 지훈", into: element("roster.text"))
         dismissKeyboard()
         element("roster.parse").tap()  // 확인할 줄이 없으면 시트가 저절로 닫힌다
         XCTAssertTrue(wait { !self.element("roster.text").exists }, "복붙 시트가 안 닫혔어요")
@@ -280,11 +416,11 @@ final class CourtNUITests: XCTestCase {
         scrolled("roster.save").tap()
         let field = app.alerts.textFields.firstMatch
         XCTAssertTrue(field.waitForExistence(timeout: 15))
-        field.typeText("럽포")
+        field.typeText("평일모임")
         app.alerts.buttons["저장"].tap()
 
         element("meeting.archive").tap()
-        XCTAssertTrue(element("archive.roster.럽포").waitForExistence(timeout: 15), "저장한 명단이 없어요")
+        XCTAssertTrue(element("archive.roster.평일모임").waitForExistence(timeout: 15), "저장한 명단이 없어요")
         shot("13-archive")
         element("archive.new").tap()
         let start = app.buttons.matching(NSPredicate(format: "label == %@ AND identifier != %@", "새 모임 시작", "archive.new")).firstMatch
@@ -293,8 +429,8 @@ final class CourtNUITests: XCTestCase {
         XCTAssertTrue(wait { !self.element("roster.count").exists && self.element("meeting.name").exists }, "새 모임이 비어 있지 않아요")
 
         element("roster.load").tap()  // 선수 추가 아래 '저장된 명단'도 같은 보관함을 연다
-        XCTAssertTrue(element("archive.roster.럽포").waitForExistence(timeout: 15))
-        element("archive.roster.럽포").tap()
+        XCTAssertTrue(element("archive.roster.평일모임").waitForExistence(timeout: 15))
+        element("archive.roster.평일모임").tap()
         XCTAssertTrue(waitForLabel(scrolled("roster.count"), containing: "4명"), "명단을 불러오지 못했어요")
     }
 
@@ -316,17 +452,17 @@ final class CourtNUITests: XCTestCase {
 
     // MARK: - 도구
 
-    /// '카톡 복붙' 시트를 열어 UITEST_ROSTER 명단을 넣고 닫는다
+    /// '명단 복붙' 시트를 열어 UITEST_ROSTER 명단을 넣고 닫는다
     private func importRoster(shots: Bool = false) {
         scrollUp(to: element("roster.paste"))
         element("roster.paste").tap()
-        XCTAssertTrue(element("roster.parse").waitForExistence(timeout: 15), "카톡 복붙 시트가 안 열렸어요")
+        XCTAssertTrue(element("roster.parse").waitForExistence(timeout: 15), "명단 복붙 시트가 안 열렸어요")
         if shots { shot("01b-paste-sheet") }
         element("roster.parse").tap()
         XCTAssertTrue(waitForLabel(element("paste.result"), containing: "9명"))
         if shots { shot("01c-paste-result") }
         element("paste.close").tap()
-        XCTAssertTrue(wait { !self.element("roster.parse").exists }, "카톡 복붙 시트가 안 닫혔어요")
+        XCTAssertTrue(wait { !self.element("roster.parse").exists }, "명단 복붙 시트가 안 닫혔어요")
         XCTAssertTrue(waitForLabel(element("roster.count"), containing: "9명"))
     }
 

@@ -14,6 +14,8 @@ enum CNColor {
     static let softMint = Color(hex: 0x8FBF9F)
 
     static let accent = dynamic(light: 0x1F5E43, dark: 0x7CCBA2)
+    /// `accent` · `warning` · `male` · `female` 로 꽉 채운 바탕 위 글자
+    static let onAccent = dynamic(light: 0xFFFFFF, dark: 0x0E1512)
     static let background = dynamic(light: 0xF5F8F3, dark: 0x0E1512)
     static let card = dynamic(light: 0xFFFFFF, dark: 0x18221D)
     static let field = dynamic(light: 0xEFF4EC, dark: 0x223029)

@@ -20,12 +20,24 @@ enum LaunchOptions {
         return .standard
     }
 
+    /// 저장 파일과 같은 규칙으로, UI 테스트는 따로 떼어 둔 설정을 쓴다
+    static var defaults: UserDefaults {
+        #if DEBUG
+        let environment = ProcessInfo.processInfo.environment
+        if let name = environment["UITEST_SANDBOX"], !name.isEmpty, let defaults = UserDefaults(suiteName: "uitest-\(name)") {
+            if environment["UITEST_RESET"] == "1" { defaults.removePersistentDomain(forName: "uitest-\(name)") }
+            return defaults
+        }
+        #endif
+        return .standard
+    }
+
     #if DEBUG
     /// 화면을 하나씩 짧게 검사하려고 앞 단계를 끝낸 상태로 만든다
     private static func seededData(withBracket: Bool) throws -> AppData {
         var meeting = Meeting()
-        meeting.name = "루키즈"
-        meeting.courtName = "올림픽공원"
+        meeting.name = "우리모임"
+        meeting.courtName = "중앙코트"
         meeting.courtFee = 80_000
         meeting.ballFee = 16_000
         meeting.players = RosterParser.parse(rosterText).players
