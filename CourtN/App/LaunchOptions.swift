@@ -67,6 +67,24 @@ enum LaunchOptions {
         #endif
     }
 
+    /// `-skipSplash` 실행 인자: 스플래시 없이 바로 메인 화면으로 켠다
+    static var skipsSplash: Bool {
+        #if DEBUG
+        return SplashTiming.isSkipped(arguments: ProcessInfo.processInfo.arguments)
+        #else
+        return false
+        #endif
+    }
+
+    /// 스플래시를 보여 주는 시간. 느린 CI 에서 화면을 캡처할 수 있게 `UITEST_SPLASH_SECONDS` 로 늘린다.
+    static var splashSeconds: Double {
+        #if DEBUG
+        return ProcessInfo.processInfo.environment["UITEST_SPLASH_SECONDS"].flatMap(Double.init) ?? SplashTiming.visible
+        #else
+        return SplashTiming.visible
+        #endif
+    }
+
     /// 만든 공유 이미지를 PNG 로도 남길 폴더
     static var exportFolder: URL? {
         #if DEBUG

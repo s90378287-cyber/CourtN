@@ -8,6 +8,11 @@ enum CNColor {
     /// 라임 위 글자
     static let onBall = Color(hex: 0x17382A)
 
+    /// 스플래시 배경. 런치 화면 색(Assets 의 LaunchBackground)과 같게 둔다
+    static let courtDeep = Color(hex: 0x1B4836)
+    static let cream = Color(hex: 0xF9F6E7)
+    static let softMint = Color(hex: 0x8FBF9F)
+
     static let accent = dynamic(light: 0x1F5E43, dark: 0x7CCBA2)
     static let background = dynamic(light: 0xF5F8F3, dark: 0x0E1512)
     static let card = dynamic(light: 0xFFFFFF, dark: 0x18221D)
