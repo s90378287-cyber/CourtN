@@ -1,0 +1,78 @@
+import Foundation
+
+/// UI 테스트 · 화면 캡처용 실행 옵션 (DEBUG 빌드에서만 동작, 릴리스에서는 항상 기본값).
+enum LaunchOptions {
+    /// `UITEST_SANDBOX=이름`: 실제 기록 대신 따로 떼어 둔 파일을 쓴다. `UITEST_RESET=1` 이면 켤 때 비운다.
+    /// 비우면서 `UITEST_SEED=players|bracket` 을 주면 `UITEST_ROSTER` 명단(과 대진표)까지 채운 모임으로 시작한다.
+    static var dataFile: AppDataFile {
+        #if DEBUG
+        let environment = ProcessInfo.processInfo.environment
+        if let name = environment["UITEST_SANDBOX"], !name.isEmpty {
+            let folder = FileManager.default.temporaryDirectory
+            let file = AppDataFile(url: folder.appendingPathComponent("uitest-\(name).json"))
+            if environment["UITEST_RESET"] == "1" {
+                try? FileManager.default.removeItem(at: file.url)
+                if let seed = environment["UITEST_SEED"] { try? file.save(seededData(withBracket: seed == "bracket")) }
+            }
+            return file
+        }
+        #endif
+        return .standard
+    }
+
+    #if DEBUG
+    /// 화면을 하나씩 짧게 검사하려고 앞 단계를 끝낸 상태로 만든다
+    private static func seededData(withBracket: Bool) throws -> AppData {
+        var meeting = Meeting()
+        meeting.name = "루키즈"
+        meeting.courtName = "올림픽공원"
+        meeting.courtFee = 80_000
+        meeting.ballFee = 16_000
+        meeting.players = RosterParser.parse(rosterText).players
+        if withBracket {
+            meeting.schedule = try BracketGenerator.generate(
+                players: meeting.players, courts: meeting.courtCount, rounds: meeting.roundCount, mode: .balanced, seed: 1
+            )
+        }
+        var data = AppData()
+        data.current = meeting
+        return data
+    }
+    #endif
+
+    /// 명단 붙여넣기 칸에 미리 넣을 글 (느린 시뮬레이터에서 긴 한글을 타이핑하지 않으려고)
+    static var rosterText: String {
+        #if DEBUG
+        return ProcessInfo.processInfo.environment["UITEST_ROSTER"] ?? ""
+        #else
+        return ""
+        #endif
+    }
+
+    /// 시뮬레이터 설정과 상관없이 다크 모드로 켠다
+    static var forcesDark: Bool {
+        #if DEBUG
+        return ProcessInfo.processInfo.environment["UITEST_DARK"] == "1"
+        #else
+        return false
+        #endif
+    }
+
+    /// 안내 메시지가 떠 있는 시간. 느린 CI 에서 테스트가 놓치지 않게 UI 테스트 때만 길게 한다.
+    static var toastSeconds: Double {
+        #if DEBUG
+        return ProcessInfo.processInfo.environment["UITEST_SANDBOX"] == nil ? 2 : 8
+        #else
+        return 2
+        #endif
+    }
+
+    /// 만든 공유 이미지를 PNG 로도 남길 폴더
+    static var exportFolder: URL? {
+        #if DEBUG
+        return ProcessInfo.processInfo.environment["UITEST_EXPORT_DIR"].map { URL(fileURLWithPath: $0) }
+        #else
+        return nil
+        #endif
+    }
+}
