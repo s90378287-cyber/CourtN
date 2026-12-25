@@ -2,7 +2,7 @@ import SwiftUI
 
 @main
 struct CourtNApp: App {
-    @State private var store = CourtStore(file: LaunchOptions.dataFile)
+    @State private var store = CourtStore(file: LaunchOptions.dataFile, defaults: LaunchOptions.defaults)
     @Environment(\.scenePhase) private var scenePhase
 
     var body: some Scene {
