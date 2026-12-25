@@ -1,14 +1,14 @@
 import Foundation
 
-/// 카톡에서 복사한 명단 글을 선수 목록으로 바꾼다.
+/// 복사해 온 명단 글을 선수 목록으로 바꾼다.
 ///
 /// 읽을 수 있는 모양 (섞여 있어도 된다)
-/// 1. 번호 명단      `1. 김한울(여/2.5)` · `3. 박아름 게스트` · `① 한울`
-/// 2. 이름만 나열     `한울, 아름, 지원, 재순` · `한울/아름/지원` · `한울 아름 지원`
-/// 3. 구역 나눔       `남: 재순, 지원` · `[게스트]` 다음 줄들 · `불참: 민수`(뺀다)
-/// 4. 띄어쓰기 · 기호  `- 한울 여 2.5 지각` · `✅ 재순 / 남 / 중`
-/// 5. 카톡 대화 복사   `[김한울] [오후 3:12] 참석이요`
-/// 그 밖에 `한울&재순`(고정 페어), `한울+1`(동반 게스트)도 읽는다.
+/// 1. 번호 명단      `1. 이서연(여/2.5)` · `3. 김하늘 게스트` · `① 서연`
+/// 2. 이름만 나열     `서연, 하늘, 유진, 지훈` · `서연/하늘/유진` · `서연 하늘 유진`
+/// 3. 구역 나눔       `남: 지훈, 유진` · `[게스트]` 다음 줄들 · `불참: 민수`(뺀다)
+/// 4. 띄어쓰기 · 기호  `- 서연 여 2.5 지각` · `✅ 지훈 / 남 / 중`
+/// 5. 대화 내용 복사   `[이서연] [오후 3:12] 참석이요`
+/// 그 밖에 `서연&지훈`(고정 페어), `서연+1`(동반 게스트)도 읽는다.
 struct ParsedRoster: Equatable {
     var players: [Player] = []
     /// 선수로 읽지 않은 줄 (제목 · 장소 · 날짜 등). 사용자가 빠진 사람이 없는지 확인할 수 있게 보여 준다.
@@ -156,7 +156,7 @@ enum RosterParser {
         return String(out)
     }
 
-    /// `1. 한울 2. 아름 3. 재순` 처럼 한 줄에 이어 쓴 번호를 줄로 나눈다 (괄호 안은 건드리지 않는다)
+    /// `1. 서연 2. 하늘 3. 지훈` 처럼 한 줄에 이어 쓴 번호를 줄로 나눈다 (괄호 안은 건드리지 않는다)
     private static func splitInlineNumbers(_ text: String) -> String {
         let chars = Array(text)
         var out: [Character] = []
@@ -219,8 +219,8 @@ enum RosterParser {
         return (String(rest).trimmingCharacters(in: .whitespaces), numbered)
     }
 
-    /// 카톡 대화 줄이면 보낸 사람과 내용을 나눈다
-    /// PC: `[김한울] [오후 3:12] 참석` · 휴대폰: `2026. 12. 24. 오후 3:12, 김한울 : 참석`
+    /// 대화 내용 줄이면 보낸 사람과 내용을 나눈다
+    /// PC: `[이서연] [오후 3:12] 참석` · 휴대폰: `2026. 12. 24. 오후 3:12, 이서연 : 참석`
     fileprivate static func chatBody(_ line: String) -> (sender: String, body: String)? {
         func trim(_ s: Substring) -> String { s.trimmingCharacters(in: .whitespaces) }
         if line.hasPrefix("["), let close = line.firstIndex(of: "]") {
@@ -309,7 +309,7 @@ enum RosterParser {
                     }
                     return
                 }
-                // "장소: 올림픽공원" · "회비: 만원"
+                // "장소: 중앙코트" · "회비: 만원"
                 ignored.append(original)
                 return
             }
@@ -325,7 +325,7 @@ enum RosterParser {
             for item in items {
                 var itemDrafts = readItem(item, numbered: numbered)
                 if itemDrafts.first?.name == "", !found.isEmpty {
-                    // "한울, 여, 2.5" → 앞사람의 정보
+                    // "서연, 여, 2.5" → 앞사람의 정보
                     found[found.count - 1].attributes += itemDrafts.removeFirst().attributes
                 }
                 found += itemDrafts
@@ -347,7 +347,7 @@ enum RosterParser {
                 ignored.append(original)
                 return
             }
-            // 번호도 기호도 없는 "루키즈 정모" · "올림픽공원 3번 코트" 같은 제목
+            // 번호도 기호도 없는 "우리모임 정모" · "중앙코트 3번 코트" 같은 제목
             if !numbered, !explicit, !isList, !hasInfo, hasNoise {
                 let onlyJoinWords = text.split(separator: " ").map(String.init).filter { attributes(of: $0) == [.noise] }
                     .allSatisfy { joinWords.contains($0) || $0.contains("참석") || $0.contains("참가") || ["님", "씨", "총무", "회장", "코치"].contains($0) }
@@ -385,7 +385,7 @@ enum RosterParser {
                     let (name, suffix) = splitGluedInfo(clean(token))
                     guard isNameLike(name) else { continue }
                     if numbered, !result.isEmpty, !pairNext, !usesSlash {
-                        // "1. 김한울 오늘 컨디션" → 첫 단어만 이름
+                        // "1. 이서연 오늘 컨디션" → 첫 단어만 이름
                         continue
                     }
                     var draft = Draft(name: name, attributes: suffix, section: section)
@@ -402,7 +402,7 @@ enum RosterParser {
             }
 
             if result.isEmpty { return leading.isEmpty ? [] : [Draft(name: "", attributes: leading, section: section)] }
-            // "한울/재순 페어"
+            // "서연/지훈 페어"
             if result.count == 2, result.contains(where: { $0.attributes.contains(.pair) }), result[0].pairKey == nil {
                 result[0].pairKey = nextPairKey
                 result[1].pairKey = nextPairKey
@@ -521,7 +521,7 @@ enum RosterParser {
         return out
     }
 
-    /// "한울&재순" → 한울, &, 재순 · "한울+1" → 한울, +1 · "한울+재순" → 한울, &, 재순
+    /// "서연&지훈" → 서연, &, 지훈 · "서연+1" → 서연, +1 · "서연+지훈" → 서연, &, 지훈
     fileprivate static func splitPairMark(_ word: String) -> [String] {
         var out = [""]
         let chars = Array(word)
@@ -539,7 +539,7 @@ enum RosterParser {
         return out.filter { !$0.isEmpty }
     }
 
-    /// "김 한울" → "김한울"
+    /// "김 서연" → "이서연"
     fileprivate static func joinSplitSurname(_ tokens: [String]) -> [String] {
         guard tokens.count >= 2, tokens[0].count == 1, tokens[0].allSatisfy(isHangulSyllable), attributes(of: tokens[0]) == nil,
               tokens[1].count == 2, tokens[1].allSatisfy(isHangulSyllable), attributes(of: tokens[1]) == nil else { return tokens }
@@ -554,7 +554,7 @@ enum RosterParser {
         return name
     }
 
-    /// "한울2.5" · "박아름게스트" · "재순남3.0" → 이름과 정보
+    /// "서연2.5" · "김하늘게스트" · "지훈남3.0" → 이름과 정보
     fileprivate static func splitGluedInfo(_ token: String) -> (String, [Attribute]) {
         if token.hasSuffix("게스트"), token.count > 3 { return (String(token.dropLast(3)), [.guest]) }
         guard let digit = token.firstIndex(where: \.isNumber), digit > token.startIndex,

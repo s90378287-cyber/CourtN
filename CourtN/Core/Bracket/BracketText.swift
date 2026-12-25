@@ -1,6 +1,6 @@
 import Foundation
 
-/// 카톡에 붙여 넣는 텍스트 대진표
+/// 메시지로 보내는 텍스트 대진표
 enum BracketText {
     static func make(meeting: Meeting, schedule: Schedule, calendar: Calendar = .current) -> String {
         func names(_ ids: [UUID], _ separator: String) -> String {

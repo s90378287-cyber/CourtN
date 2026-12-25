@@ -1,7 +1,13 @@
 import Foundation
 
-/// 카톡 정산 공지 문구
+/// 정산 공지 문구
 enum SettlementNotice {
+    /// 화면에 보여 주고 복사할 문구: 직접 고친 문구가 있으면 그대로, 없으면 지금 금액 · 계좌로 새로 만든다
+    static func text(meeting: Meeting, account: BankAccount, calendar: Calendar = .current) -> String {
+        meeting.customNotice ?? make(meeting: meeting, account: account, calendar: calendar)
+    }
+
+    /// 자동으로 만든 문구
     static func make(meeting: Meeting, account: BankAccount, calendar: Calendar = .current) -> String {
         let result = meeting.settlementResult
         var lines = ["🎾 \(meeting.displayName) 정산 안내"]
@@ -41,7 +47,7 @@ enum SettlementNotice {
             lines.append("🏦 \(account.line)")
         }
         lines.append("")
-        lines.append("입금 후 톡 남겨 주세요 🙏")
+        lines.append("입금 후 알려 주세요 🙏")
         return lines.joined(separator: "\n")
     }
 }

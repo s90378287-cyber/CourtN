@@ -39,7 +39,7 @@ struct MeetingView: View {
                 }
             }
             .alert("모임 명단 저장", isPresented: $asksRosterName) {
-                TextField("모임 이름 (예: 루키즈)", text: $rosterName)
+                TextField("모임 이름 입력", text: $rosterName)
                 Button("저장") { store.saveRoster(named: rosterName) }
                 Button("취소", role: .cancel) {}
             } message: {
@@ -82,14 +82,14 @@ struct MeetingView: View {
         }
     }
 
-    /// 직접 추가가 기본, 카톡 복붙과 저장된 명단은 작은 보조 버튼
+    /// 직접 추가가 기본, 명단 복붙과 저장된 명단은 작은 보조 버튼
     private var addButtons: some View {
         VStack(spacing: CNSpace.xs) {
             Button { sheet = .add } label: { Label("선수 추가", systemImage: "plus") }
                 .buttonStyle(CNPrimaryButtonStyle())
                 .accessibilityIdentifier("roster.add")
             HStack(spacing: CNSpace.s) {
-                helperButton("카톡 복붙", icon: "doc.on.clipboard", identifier: "roster.paste") { sheet = .paste }
+                helperButton("명단 복붙", icon: "doc.on.clipboard", identifier: "roster.paste") { sheet = .paste }
                 Divider().frame(height: 14)
                 helperButton("저장된 명단", icon: "archivebox", identifier: "roster.load") { sheet = .archive }
             }
@@ -135,8 +135,8 @@ private struct MeetingInfoCard: View {
     var body: some View {
         @Bindable var store = store
         CNCard(title: "모임 정보") {
-            field("모임 이름", prompt: "예: 루키즈", text: $store.meeting.name, identifier: "meeting.name")
-            field("코트", prompt: "예: 올림픽공원", text: $store.meeting.courtName, identifier: "meeting.court")
+            field("모임 이름", prompt: "모임 이름 입력", text: $store.meeting.name, identifier: "meeting.name")
+            field("코트", prompt: "코트 이름 입력", text: $store.meeting.courtName, identifier: "meeting.court")
             CNRow(title: "날짜") {
                 DatePicker("날짜", selection: $store.meeting.date)
                     .labelsHidden()

@@ -1,11 +1,12 @@
 import SwiftUI
 import UIKit
 
-/// 탭 3: 정산 — 차등 N빵 + 입금 체크 + 카톡 공지 복사
+/// 탭 3: 정산 — 차등 N빵 + 입금 체크 + 공지 고치기 · 복사
 struct SettlementView: View {
     @Environment(CourtStore.self) private var store
     let openMeeting: () -> Void
     @State private var showsAccount = false
+    @State private var editsNotice = false
 
     var body: some View {
         NavigationStack {
@@ -31,6 +32,7 @@ struct SettlementView: View {
             .cnScreen()
             .navigationTitle("정산")
             .sheet(isPresented: $showsAccount) { AccountSheet(account: store.account) }
+            .sheet(isPresented: $editsNotice) { NoticeEditSheet(text: noticeText) }
         }
     }
 
@@ -43,9 +45,25 @@ struct SettlementView: View {
         }
     }
 
+    private var noticeText: String { SettlementNotice.text(meeting: store.meeting, account: store.account) }
+
     private var noticeCard: some View {
-        let text = SettlementNotice.make(meeting: store.meeting, account: store.account)
-        return CNCard(title: "카톡 정산 공지") {
+        let text = noticeText
+        let isEdited = store.meeting.customNotice != nil
+        return CNCard {
+            HStack {
+                Text("정산 공지").font(.headline).foregroundStyle(CNColor.text)
+                Spacer()
+                Button { editsNotice = true } label: {
+                    Label("문구 수정", systemImage: "pencil")
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(CNColor.accent)
+                        .frame(minHeight: 32)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("settle.editNotice")
+            }
             Button { showsAccount = true } label: {
                 HStack {
                     Image(systemName: "building.columns.fill")
@@ -66,15 +84,24 @@ struct SettlementView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(CNSpace.m)
                 .background(CNColor.field, in: RoundedRectangle(cornerRadius: CNRadius.field))
+                .contentShape(Rectangle())
+                .onLongPressGesture { editsNotice = true }
+                .accessibilityAction(named: "문구 수정") { editsNotice = true }
                 .accessibilityIdentifier("settle.notice")
+            if isEdited {
+                Text("직접 고친 문구예요. 비용이나 계좌를 바꿨다면 '문구 수정'에서 '원래대로'를 눌러 새로 만들 수 있어요.")
+                    .font(.footnote)
+                    .foregroundStyle(CNColor.subtext)
+                    .accessibilityIdentifier("settle.noticeEdited")
+            }
             Button {
                 UIPasteboard.general.string = text
                 store.showToast("정산 공지를 복사했어요")
             } label: { Label("공지 복사", systemImage: "doc.on.doc.fill") }
                 .buttonStyle(CNPrimaryButtonStyle())
-                .disabled(store.meeting.totalCost == 0)
+                .disabled(store.meeting.totalCost == 0 && !isEdited)
                 .accessibilityIdentifier("settle.copy")
-            if store.meeting.totalCost == 0 {
+            if store.meeting.totalCost == 0, !isEdited {
                 Text("비용을 넣으면 복사할 수 있어요.").font(.footnote).foregroundStyle(CNColor.subtext)
             }
         }
@@ -243,6 +270,52 @@ private struct PaymentCard: View {
     }
 }
 
+/// 정산 공지 문구를 직접 고친다. 자동 문구 그대로 저장하면 다시 자동으로 갱신된다.
+struct NoticeEditSheet: View {
+    @Environment(CourtStore.self) private var store
+    @Environment(\.dismiss) private var dismiss
+    @State var text: String
+
+    private var automatic: String { SettlementNotice.make(meeting: store.meeting, account: store.account) }
+
+    var body: some View {
+        NavigationStack {
+            VStack(spacing: CNSpace.m) {
+                TextEditor(text: $text)
+                    .scrollContentBackground(.hidden)
+                    .font(.body)
+                    .foregroundStyle(CNColor.text)
+                    .padding(CNSpace.s)
+                    .background(CNColor.field, in: RoundedRectangle(cornerRadius: CNRadius.field))
+                    .accessibilityIdentifier("notice.text")
+                Button { text = automatic } label: { Label("원래대로", systemImage: "arrow.counterclockwise") }
+                    .buttonStyle(CNSecondaryButtonStyle())
+                    .disabled(text == automatic)
+                    .accessibilityIdentifier("notice.reset")
+                Text("'원래대로'를 누르면 지금 비용 · 인원 · 계좌로 만든 문구로 돌아가요.")
+                    .font(.footnote)
+                    .foregroundStyle(CNColor.subtext)
+            }
+            .padding(CNSpace.l)
+            .background(CNColor.background.ignoresSafeArea())
+            .navigationTitle("공지 문구 수정")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("취소") { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("저장") {
+                        store.meeting.customNotice = text == automatic ? nil : text
+                        dismiss()
+                    }
+                    .disabled(text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                    .accessibilityIdentifier("notice.save")
+                }
+            }
+        }
+        .presentationDetents([.large])
+    }
+}
+
 struct AccountSheet: View {
     @Environment(CourtStore.self) private var store
     @Environment(\.dismiss) private var dismiss
@@ -252,7 +325,7 @@ struct AccountSheet: View {
         NavigationStack {
             Form {
                 Section {
-                    TextField("은행 (예: 카카오뱅크)", text: $account.bank).accessibilityIdentifier("account.bank")
+                    TextField("은행", text: $account.bank).accessibilityIdentifier("account.bank")
                     TextField("계좌번호", text: $account.number)
                         .keyboardType(.numbersAndPunctuation)
                         .accessibilityIdentifier("account.number")

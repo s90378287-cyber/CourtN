@@ -15,6 +15,8 @@ struct Meeting: Identifiable, Codable, Equatable {
     var schedule: Schedule?
     var settlement = SettlementOptions()
     var paidPlayerIDs: Set<UUID> = []
+    /// 총무가 직접 고친 정산 공지. nil = 자동 문구 (이 항목이 없는 예전 저장 파일도 nil 로 읽는다)
+    var customNotice: String?
 
     static let courtRange = 1...6
     static let minuteRange = 30...480
@@ -46,7 +48,7 @@ struct Meeting: Identifiable, Codable, Equatable {
     }
 }
 
-/// 보관함에 저장한 모임 명단 (루키즈, 럽포 …)
+/// 보관함에 저장한 모임 명단 (우리모임, 평일모임 …)
 struct SavedRoster: Identifiable, Codable, Equatable {
     var id = UUID()
     var name: String

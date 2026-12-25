@@ -24,8 +24,8 @@ enum LaunchOptions {
     /// 화면을 하나씩 짧게 검사하려고 앞 단계를 끝낸 상태로 만든다
     private static func seededData(withBracket: Bool) throws -> AppData {
         var meeting = Meeting()
-        meeting.name = "루키즈"
-        meeting.courtName = "올림픽공원"
+        meeting.name = "우리모임"
+        meeting.courtName = "중앙코트"
         meeting.courtFee = 80_000
         meeting.ballFee = 16_000
         meeting.players = RosterParser.parse(rosterText).players
