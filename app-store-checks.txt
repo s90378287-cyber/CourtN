@@ -1,0 +1,9 @@
+CFBundleIdentifier: com.hanwool.courtn
+CFBundleShortVersionString: 1.0
+CFBundleVersion: 17
+ITSAppUsesNonExemptEncryption: false
+UIDeviceFamily: [1]
+CFBundleIconName: AppIcon
+/Users/runner/work/_temp/CourtN.xcarchive/Products/Applications/CourtN.app/PrivacyInfo.xcprivacy: OK
+PrivacyInfo API: NSPrivacyAccessedAPICategoryUserDefaults
+PrivacyInfo reason: CA92.1
