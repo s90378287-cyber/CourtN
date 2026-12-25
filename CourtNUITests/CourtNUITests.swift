@@ -297,7 +297,7 @@ final class CourtNUITests: XCTestCase {
         shot("09e-notice-restored")
     }
 
-    // MARK: - 개인 지출: 선수 · 라벨 · 금액 → 공제 → 직접 입력 라벨 → 지각 차등 끄기 → 지우기
+    // MARK: - 개인 지출: 선수 · 항목 · 금액 → 공제 → 최근 항목 제안 → 지각 차등 끄기 → 지우기
 
     func testPersonalExpenses() throws {
         launch(sandbox: "expense", roster: Self.roster, seed: "players")
@@ -313,11 +313,11 @@ final class CourtNUITests: XCTestCase {
             XCTAssertTrue(waitForLabel(notice, containing: expected), "\(expected) 없음: \(notice.label)")
         }
 
-        // 여러 명 · 직접 입력 라벨
-        addExpense(player: "이서연", label: "기타", custom: "그립", amount: "5000")
+        // 여러 명
+        addExpense(player: "이서연", label: "그립", amount: "5000")
         XCTAssertTrue(waitForLabel(element("expense.이서연.그립"), containing: "5,000원"))
         shot("16b-expense-list")
-        checkRecentLabel("그립")
+        checkRecentLabels(["그립", "캔볼"])
 
         // 차등 끄기: 110,000 ÷ 9 = 12,222.2 → 12,300
         _ = scrolled("settle.partialToggle")
@@ -340,34 +340,32 @@ final class CourtNUITests: XCTestCase {
         XCTAssertFalse(notice.label.contains("공제"))
     }
 
-    /// 직접 적어 저장한 항목만 제안하고, 누르면 칸에 채워지는지
-    private func checkRecentLabel(_ label: String) {
+    /// 저장한 항목만 최근순으로 제안하고, 누르면 칸에 채워지는지
+    private func checkRecentLabels(_ labels: [String]) {
         scrolled("settle.addExpense").tap()
-        XCTAssertTrue(element("expense.label.기타").waitForExistence(timeout: 15), "개인 지출 시트가 안 열렸어요")
-        element("expense.label.기타").tap()
-        XCTAssertTrue(element("expense.custom").waitForExistence(timeout: 15))
-        element("expense.custom").tap()
+        let field = element("expense.label")
+        XCTAssertTrue(field.waitForExistence(timeout: 15), "개인 지출 시트가 안 열렸어요")
+        field.tap()
         let chips = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "expense.recent."))
-        XCTAssertTrue(element("expense.recent.\(label)").waitForExistence(timeout: 20), "최근 항목이 안 보여요")
-        XCTAssertEqual(chips.count, 1, "미리 고르는 항목은 최근 항목에 없어야 해요")
+        XCTAssertTrue(element("expense.recent.\(labels[0])").waitForExistence(timeout: 20), "최근 항목이 안 보여요")
+        XCTAssertEqual(chips.allElementsBoundByIndex.map(\.identifier), labels.map { "expense.recent.\($0)" })
         shot("16e-expense-recent")
-        element("expense.recent.\(label)").tap()
-        XCTAssertTrue(wait { self.element("expense.custom").value as? String == label }, "누른 항목이 칸에 안 들어갔어요")
+        element("expense.recent.\(labels[0])").tap()
+        XCTAssertTrue(wait { field.value as? String == labels[0] }, "누른 항목이 칸에 안 들어갔어요")
         XCTAssertTrue(wait { chips.count == 0 }, "다 채웠는데 제안이 남아 있어요")
         app.buttons["취소"].firstMatch.tap()
         XCTAssertTrue(wait { !self.element("expense.save").exists }, "개인 지출 시트가 안 닫혔어요")
     }
 
-    private func addExpense(player: String, label: String, custom: String? = nil, amount: String, shotName: String? = nil) {
+    private func addExpense(player: String, label: String, amount: String, shotName: String? = nil) {
         scrolled("settle.addExpense").tap()
         XCTAssertTrue(element("expense.player").waitForExistence(timeout: 15), "개인 지출 시트가 안 열렸어요")
         element("expense.player").tap()
         let choice = app.buttons[player].firstMatch
         XCTAssertTrue(choice.waitForExistence(timeout: 15), "선수 목록이 안 열렸어요")
         choice.tap()
-        XCTAssertTrue(wait { self.element("expense.label.\(label)").isHittable })
-        element("expense.label.\(label)").tap()
-        if let custom { type(custom, into: element("expense.custom")) }
+        XCTAssertTrue(wait { self.element("expense.label").isHittable })
+        type(label, into: element("expense.label"))
         type(amount, into: element("expense.amount"))
         if let shotName { shot(shotName) }
         element("expense.save").tap()

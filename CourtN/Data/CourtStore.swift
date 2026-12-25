@@ -10,7 +10,7 @@ final class CourtStore {
     var isSheetOpen = false
     private(set) var toast: Toast?
     private(set) var isGenerating = false
-    /// 개인 지출에 직접 적었던 항목 (최근순)
+    /// 개인 지출에 적었던 항목 (최근순)
     private(set) var recentExpenseLabels: [String]
 
     struct Toast: Equatable {
@@ -135,17 +135,15 @@ final class CourtStore {
 
     // MARK: 개인 지출
 
-    /// 새 지출이면 더하고, 있던 지출이면 고친다. `typedLabel`: 직접 적은 항목이면 다음에 제안하게 기억한다.
-    func saveExpense(_ expense: PersonalExpense, typedLabel: String?) {
+    /// 새 지출이면 더하고, 있던 지출이면 고친다. 항목 이름은 다음에 제안하게 기억한다.
+    func saveExpense(_ expense: PersonalExpense) {
         if let i = meeting.personalExpenses.firstIndex(where: { $0.id == expense.id }) {
             meeting.personalExpenses[i] = expense
         } else {
             meeting.personalExpenses.append(expense)
         }
-        if let typedLabel {
-            recentLabels.add(typedLabel)
-            recentExpenseLabels = recentLabels.all
-        }
+        recentLabels.add(expense.label)
+        recentExpenseLabels = recentLabels.all
     }
 
     // MARK: 대진표

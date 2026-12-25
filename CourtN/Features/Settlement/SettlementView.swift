@@ -338,8 +338,7 @@ private struct PaymentCard: View {
 struct ExpenseDraft: Identifiable {
     var id = UUID()
     var playerID: UUID?
-    var preset = PersonalExpense.presets[0]
-    var customLabel = ""
+    var label = ""
     var amount = 0
 
     init() {}
@@ -347,25 +346,15 @@ struct ExpenseDraft: Identifiable {
     init(_ expense: PersonalExpense) {
         id = expense.id
         playerID = expense.playerID
+        label = expense.label
         amount = expense.amount
-        if PersonalExpense.presets.contains(expense.label) {
-            preset = expense.label
-        } else {
-            preset = PersonalExpense.otherLabel
-            customLabel = expense.label == PersonalExpense.otherLabel ? "" : expense.label
-        }
     }
 
-    /// '기타'를 고르고 직접 적은 항목 (적지 않았으면 nil)
-    var typedLabel: String? {
-        let custom = customLabel.trimmingCharacters(in: .whitespacesAndNewlines)
-        return preset == PersonalExpense.otherLabel && !custom.isEmpty ? custom : nil
-    }
-
-    /// 선수나 금액이 비어 있으면 nil
+    /// 선수 · 항목 · 금액 중 비어 있는 것이 있으면 nil
     var expense: PersonalExpense? {
-        guard let playerID, amount > 0 else { return nil }
-        return PersonalExpense(id: id, playerID: playerID, label: typedLabel ?? preset, amount: amount)
+        let label = self.label.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let playerID, !label.isEmpty, amount > 0 else { return nil }
+        return PersonalExpense(id: id, playerID: playerID, label: label, amount: amount)
     }
 }
 
@@ -388,18 +377,11 @@ struct ExpenseSheet: View {
                     .accessibilityIdentifier("expense.player")
                 }
                 Section {
-                    CNChoiceRow(
-                        options: (PersonalExpense.presets + [PersonalExpense.otherLabel]).map { ($0, $0) },
-                        selection: $draft.preset, identifier: "expense.label"
-                    )
-                    if draft.preset == PersonalExpense.otherLabel {
-                        TextField("무엇을 샀나요? (직접 입력)", text: $draft.customLabel)
-                            .focused($isLabelFocused)
-                            .onAppear { if draft.customLabel.isEmpty { isLabelFocused = true } }  // '기타'를 고르면 바로 적을 수 있게
-                            .accessibilityIdentifier("expense.custom")
-                        let suggestions = RecentLabels.suggestions(store.recentExpenseLabels, for: draft.customLabel)
-                        if isLabelFocused, !suggestions.isEmpty { recentChips(suggestions) }
-                    }
+                    TextField("항목 (무엇을 샀나요?)", text: $draft.label)
+                        .focused($isLabelFocused)
+                        .accessibilityIdentifier("expense.label")
+                    let suggestions = RecentLabels.suggestions(store.recentExpenseLabels, for: draft.label)
+                    if isLabelFocused, !suggestions.isEmpty { recentChips(suggestions) }
                     CNRow(title: "금액") { CNWonField(value: $draft.amount, identifier: "expense.amount") }
                 } footer: {
                     Text("모두가 나눠 낼 비용에 더하고, 먼저 낸 선수의 몫에서 빼 줘요.")
@@ -421,16 +403,16 @@ struct ExpenseSheet: View {
 
     private func save() {
         guard let expense = draft.expense else { return }
-        store.saveExpense(expense, typedLabel: draft.typedLabel)
+        store.saveExpense(expense)
         dismiss()
     }
 
-    /// 최근에 직접 적은 항목. 누르면 칸에 채워지고 이어서 고칠 수 있다.
+    /// 최근에 적은 항목. 누르면 칸에 채워지고 이어서 고칠 수 있다.
     private func recentChips(_ labels: [String]) -> some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 6) {
                 ForEach(labels, id: \.self) { label in
-                    Button { draft.customLabel = label } label: { CNChip(text: label) }
+                    Button { draft.label = label } label: { CNChip(text: label) }
                         .buttonStyle(.plain)
                         .accessibilityHint("누르면 항목 칸에 채워요")
                         .accessibilityIdentifier("expense.recent.\(label)")

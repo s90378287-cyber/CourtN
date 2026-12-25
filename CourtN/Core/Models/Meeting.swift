@@ -80,12 +80,9 @@ extension Meeting {
 struct PersonalExpense: Identifiable, Codable, Equatable {
     var id = UUID()
     var playerID: UUID
+    /// 직접 적은 항목 이름
     var label: String
     var amount: Int
-
-    /// 바로 고르는 이름. 이 밖의 이름은 '기타'를 고르고 직접 적는다.
-    static let presets = ["캔볼", "테니스볼", "물", "간식"]
-    static let otherLabel = "기타"
 }
 
 /// 보관함에 저장한 모임 명단 (우리모임, 평일모임 …)

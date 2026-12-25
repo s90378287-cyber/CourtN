@@ -1,6 +1,6 @@
 import Foundation
 
-/// 개인 지출에 직접 적은 항목 이름을 최근 것부터 5개까지 기억한다 (기기 안 UserDefaults). 처음에는 비어 있다.
+/// 개인 지출에 적은 항목 이름을 최근 것부터 5개까지 기억한다 (기기 안 UserDefaults). 처음에는 비어 있다.
 struct RecentLabels {
     static let key = "recentExpenseLabels"
     static let limit = 5
