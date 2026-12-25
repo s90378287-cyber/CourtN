@@ -45,14 +45,16 @@ final class CourtNUITests: XCTestCase {
     // MARK: - 스플래시: 로고와 문구가 보이고, 저절로 메인 화면으로 넘어간다
 
     func testSplash() throws {
-        launch(sandbox: "splash", splashSeconds: 20)
+        // 느린 CI 에서는 요소 하나를 찾는 데 10초 넘게 걸리기도 해서, 확인과 캡처가 끝날 때까지 넉넉히 띄워 둔다
+        launch(sandbox: "splash", splashSeconds: 120)
         let wordmark = element("splash.wordmark")
-        XCTAssertTrue(wordmark.waitForExistence(timeout: 15), "스플래시가 안 보여요")
+        XCTAssertTrue(wordmark.waitForExistence(timeout: 30), "스플래시가 안 보여요")
+        shot("00-splash")
+        XCTAssertTrue(wordmark.exists, "캡처하기 전에 스플래시가 사라졌어요")
         XCTAssertEqual(wordmark.label, "코트N")
         XCTAssertTrue(app.staticTexts["치는 즐거움만 남기다"].exists)
         XCTAssertTrue(app.staticTexts["READY. SET. CourtN."].exists)
-        shot("00-splash")
-        XCTAssertTrue(wordmark.waitForNonExistence(timeout: 60), "스플래시가 사라지지 않아요")
+        XCTAssertTrue(wordmark.waitForNonExistence(timeout: 180), "스플래시가 사라지지 않아요")
         XCTAssertTrue(element("roster.add").waitForExistence(timeout: 30), "메인 화면이 안 나와요")
     }
 
