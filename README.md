@@ -23,7 +23,10 @@ xcodegen generate               # Mac: CourtN.xcodeproj 만들기
 Actions → `TestFlight upload` → Run workflow. 처음 한 번 필요한 준비:
 
 1. App Store Connect 에 번들 ID `com.hanwool.courtn` 으로 앱 만들기
-2. 이 저장소 Secrets 에 `ASC_KEY_ID` · `ASC_ISSUER_ID` · `ASC_KEY_P8` 넣기 (DAYCUT 과 같은 값)
+2. 이 저장소 Secrets 에 `APP_STORE_CONNECT_API_KEY_ID` · `APP_STORE_CONNECT_API_KEY_ISSUER_ID` · `APP_STORE_CONNECT_API_KEY_P8` 넣기.
+   DAYCUT · ThreeCheers 와 같은 이름(`ASC_KEY_ID` · `ASC_ISSUER_ID` · `ASC_KEY_P8`)이어도 된다. `TEAM_ID` 는 없으면 기본 팀을 쓴다
+
+버전은 실행할 때 `marketing_version`(기본 1.0), 빌드 번호는 실행 번호. 올리기 전에 `ci/check_app_bundle.sh` 가 개인정보 매니페스트 · iPhone 전용 · 버전 · 아이콘을 확인하고, 같은 검사를 PR 에서도 한다
 
 ## 앱 이름 바꾸기
 

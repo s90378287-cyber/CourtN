@@ -52,6 +52,18 @@ jobs:
           grep -E "(error|warning):.*" "$RUNNER_TEMP/build.log" | sort -u | head -60 | tee "$RUNNER_TEMP/shots/build-messages.txt" || true
           grep -q "\*\* TEST BUILD SUCCEEDED \*\*" "$RUNNER_TEMP/build.log" || { tail -40 "$RUNNER_TEMP/build.log"; exit 1; }
 
+      # TestFlight 업로드와 같은 아카이브 · 검증을 업로드 없이 미리 해 본다
+      - name: Release archive and App Store checks (unsigned, no upload)
+        if: matrix.group == 1
+        env:
+          ARCHIVE_PATH: ${{ runner.temp }}/CourtN.xcarchive
+          BUILD_NUMBER: ${{ github.run_number }}
+        run: |
+          set -o pipefail
+          plutil -lint CourtN/Resources/PrivacyInfo.xcprivacy
+          ci/archive.sh 1.0 "$BUILD_NUMBER" 93KA7V67F7
+          ci/check_app_bundle.sh "$ARCHIVE_PATH/Products/Applications/CourtN.app" 1.0 "$BUILD_NUMBER" | tee "$RUNNER_TEMP/shots/app-store-checks.txt"
+
       - name: Boot iPhone simulator
         id: boot
         run: |

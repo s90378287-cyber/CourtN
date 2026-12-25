@@ -9,7 +9,8 @@
 #   1) App Store Connect API 키로 Apple Distribution 자동 서명(-allowProvisioningUpdates) 후 업로드
 #   2) 1)이 서명 단계에서 실패하면 ci/asc_signing.py 가 API 로 임시 배포 인증서(IOS_DISTRIBUTION)와
 #      App Store 프로파일(IOS_APP_STORE)을 만들어 수동 서명 후 업로드하고, 끝나면 둘 다 지운다
-#   Secrets: ASC_KEY_ID · ASC_ISSUER_ID · ASC_KEY_P8(.p8 파일 전체 텍스트, Admin 권한)
+#   Secrets: APP_STORE_CONNECT_API_KEY_ID · _ISSUER_ID · _P8(.p8 파일 전체 텍스트, Admin 권한), TEAM_ID
+#     없으면 DAYCUT · ThreeCheers 와 같은 이름(ASC_KEY_ID · ASC_ISSUER_ID · ASC_KEY_P8)과 기본 팀 ID 를 쓴다
 # 빌드 번호(CFBundleVersion) = 이 워크플로의 실행 번호(github.run_number) → 실행할 때마다 1씩 오른다.
 
 name: TestFlight upload
@@ -18,9 +19,9 @@ on:
   workflow_dispatch:
     inputs:
       marketing_version:
-        description: "버전 (CFBundleShortVersionString, 예: 0.1.0)"
+        description: "버전 (CFBundleShortVersionString, 예: 1.0)"
         required: false
-        default: "0.1.0"
+        default: "1.0"
 
 concurrency:
   group: testflight
@@ -35,8 +36,8 @@ jobs:
     timeout-minutes: 60
 
     env:
-      TEAM_ID: 93KA7V67F7
-      MARKETING_VERSION_INPUT: ${{ inputs.marketing_version || '0.1.0' }}
+      TEAM_ID: ${{ secrets.TEAM_ID || '93KA7V67F7' }}
+      MARKETING_VERSION_INPUT: ${{ inputs.marketing_version || '1.0' }}
       BUILD_NUMBER: ${{ github.run_number }}
 
     steps:
@@ -52,6 +53,7 @@ jobs:
             echo "SIGN_DIR=$RUNNER_TEMP/signing"
             echo "SIGN_KEYCHAIN=$RUNNER_TEMP/signing.keychain-db"
           } >> "$GITHUB_ENV"
+          plutil -replace teamID -string "$TEAM_ID" ci/ExportOptions.plist
 
       - name: Check version input
         run: |
@@ -71,72 +73,35 @@ jobs:
 
       - name: Write App Store Connect API key
         env:
-          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
-          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
-          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.APP_STORE_CONNECT_API_KEY_P8 || secrets.ASC_KEY_P8 }}
+          ASC_KEY_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_ID || secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_ISSUER_ID || secrets.ASC_ISSUER_ID }}
         run: |
           set +x
           if [ -z "$ASC_KEY_P8" ] || [ -z "$ASC_KEY_ID" ] || [ -z "$ASC_ISSUER_ID" ]; then
-            echo "::error::Secrets ASC_KEY_P8 · ASC_KEY_ID · ASC_ISSUER_ID 중 비어 있는 값이 있어요"
+            echo "::error::Secrets APP_STORE_CONNECT_API_KEY_P8 · _ID · _ISSUER_ID (또는 ASC_KEY_P8 · ASC_KEY_ID · ASC_ISSUER_ID) 중 비어 있는 값이 있어요"
             exit 1
           fi
           umask 077
           printf '%s\n' "$ASC_KEY_P8" > "$KEY_PATH"
           chmod 600 "$KEY_PATH"
           if ! grep -q "BEGIN PRIVATE KEY" "$KEY_PATH"; then
-            echo "::error::ASC_KEY_P8 이 .p8 파일 내용(-----BEGIN PRIVATE KEY-----)이 아니에요"
+            echo "::error::API 키(_P8)가 .p8 파일 내용(-----BEGIN PRIVATE KEY-----)이 아니에요"
             exit 1
           fi
           echo "API key written"
 
       - name: Archive (Release, unsigned)
-        run: |
-          set -o pipefail
-          # 서명 없이 아카이브만 만든다. 서명(Apple Distribution)은 아래 내보내기 단계에서 한다.
-          xcodebuild archive \
-            -project CourtN.xcodeproj \
-            -scheme CourtN \
-            -configuration Release \
-            -destination 'generic/platform=iOS' \
-            -archivePath "$ARCHIVE_PATH" \
-            DEVELOPMENT_TEAM="$TEAM_ID" \
-            CODE_SIGNING_ALLOWED=NO \
-            CODE_SIGNING_REQUIRED=NO \
-            CODE_SIGN_IDENTITY="" \
-            MARKETING_VERSION="$MARKETING_VERSION_INPUT" \
-            CURRENT_PROJECT_VERSION="$BUILD_NUMBER" \
-            2>&1 | tee "$RUNNER_TEMP/archive.log" | grep -E "error:|\*\* ARCHIVE" || true
-          if ! grep -q "\*\* ARCHIVE SUCCEEDED \*\*" "$RUNNER_TEMP/archive.log"; then
-            echo "--- archive log (last 80 lines)"; tail -80 "$RUNNER_TEMP/archive.log"
-            exit 1
-          fi
+        run: ci/archive.sh "$MARKETING_VERSION_INPUT" "$BUILD_NUMBER" "$TEAM_ID"
 
-      - name: Check archive (version · app icon)
-        run: |
-          APP="$ARCHIVE_PATH/Products/Applications/CourtN.app"
-          if [ ! -d "$APP" ]; then echo "::error::No CourtN.app in the archive"; ls -R "$ARCHIVE_PATH/Products" | head -20; exit 1; fi
-          PLIST="$APP/Info.plist"
-          echo "CFBundleIdentifier: $(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$PLIST")"
-          echo "CFBundleShortVersionString: $(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$PLIST")"
-          echo "CFBundleVersion: $(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$PLIST")"
-          echo "ITSAppUsesNonExemptEncryption: $(/usr/libexec/PlistBuddy -c 'Print :ITSAppUsesNonExemptEncryption' "$PLIST" 2>/dev/null || echo missing)"
-          ICON_NAME=$(/usr/libexec/PlistBuddy -c "Print :CFBundleIcons:CFBundlePrimaryIcon:CFBundleIconName" "$PLIST" 2>/dev/null \
-            || /usr/libexec/PlistBuddy -c "Print :CFBundleIconName" "$PLIST" 2>/dev/null || true)
-          echo "CFBundleIconName: ${ICON_NAME:-(none)}"
-          ls -la "$APP"/Assets.car "$APP"/AppIcon*.png 2>/dev/null || true
-          FAIL=0
-          [ -f "$APP/Assets.car" ] || { echo "::error::Assets.car 가 없어요"; FAIL=1; }
-          [ -f "$APP/AppIcon60x60@2x.png" ] || { echo "::error::AppIcon60x60@2x.png 가 없어요"; FAIL=1; }
-          [ "$ICON_NAME" = "AppIcon" ] || { echo "::error::CFBundleIconName 이 AppIcon 이 아니에요"; FAIL=1; }
-          [ "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$PLIST")" = "$BUILD_NUMBER" ] || { echo "::error::빌드 번호가 실행 번호와 달라요"; FAIL=1; }
-          # 서명 검사는 하지 않는다: 이 아카이브는 일부러 서명 없이 만들었고, 서명은 내보내기 단계에서 한다.
-          exit $FAIL
+      - name: Check archive (privacy manifest · iPhone only · version · app icon)
+        run: ci/check_app_bundle.sh "$ARCHIVE_PATH/Products/Applications/CourtN.app" "$MARKETING_VERSION_INPUT" "$BUILD_NUMBER"
 
       - name: Export and upload (automatic Apple Distribution signing)
         id: auto_export
         env:
-          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
-          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_ID || secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_ISSUER_ID || secrets.ASC_ISSUER_ID }}
         run: |
           set +x
           LOG="$RUNNER_TEMP/export.log"
@@ -166,8 +131,8 @@ jobs:
       - name: Export and upload (fallback, temporary distribution certificate)
         if: steps.auto_export.outputs.manual == 'true'
         env:
-          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
-          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_ID || secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_ISSUER_ID || secrets.ASC_ISSUER_ID }}
         run: |
           set +x
           set -eo pipefail
@@ -236,8 +201,8 @@ jobs:
       - name: Remove temporary signing (certificate · profile · keychain)
         if: always()
         env:
-          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
-          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_ID || secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_ISSUER_ID || secrets.ASC_ISSUER_ID }}
         run: |
           set +x
           if [ -f "$SIGN_DIR/state.json" ] && [ -x "$RUNNER_TEMP/venv/bin/python" ] && [ -f "$KEY_PATH" ]; then
@@ -256,8 +221,8 @@ jobs:
       - name: Remove API key
         if: always()
         env:
-          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
-          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_ID || secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_ISSUER_ID || secrets.ASC_ISSUER_ID }}
         run: |
           set +x
           rm -f "$RUNNER_TEMP/AuthKey.p8"
