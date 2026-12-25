@@ -26,9 +26,9 @@ final class ModelTests: XCTestCase {
     }
 
     func testMergeKeepsExistingInfo() {
-        var p = [Player(name: "한울", gender: .female, skill: 2.5)]
-        p.merge([Player(name: "한울", isGuest: true), Player(name: "재순")])
-        XCTAssertEqual(p.map(\.name), ["한울", "재순"])
+        var p = [Player(name: "서연", gender: .female, skill: 2.5)]
+        p.merge([Player(name: "서연", isGuest: true), Player(name: "지훈")])
+        XCTAssertEqual(p.map(\.name), ["서연", "지훈"])
         XCTAssertEqual(p[0].skill, 2.5)
         XCTAssertTrue(p[0].isGuest)
     }
@@ -105,6 +105,18 @@ final class ModelTests: XCTestCase {
         let old = String(decoding: saved, as: UTF8.self).replacingOccurrences(of: #",\s*"usesSkill" : false"#, with: "", options: .regularExpression)
         XCTAssertFalse(old.contains("usesSkill"))
         XCTAssertTrue(try AppDataFile.decode(Data(old.utf8)).current.bracketOptions.usesSkill)
+    }
+
+    func testCustomNoticeIsSavedAndOldFilesHaveNone() throws {
+        var data = AppData()
+        data.current.customNotice = "8시까지 부탁해요"
+        let saved = try AppDataFile.encode(data)
+        XCTAssertEqual(try AppDataFile.decode(saved).current.customNotice, "8시까지 부탁해요")
+
+        // 고치지 않으면 키를 쓰지 않으므로 이 기능이 생기기 전 파일과 모양이 같다
+        let old = try AppDataFile.encode(AppData())
+        XCTAssertFalse(String(decoding: old, as: UTF8.self).contains("customNotice"))
+        XCTAssertNil(try AppDataFile.decode(old).current.customNotice)
     }
 
     func testGuideCoversLevelsInOrder() {

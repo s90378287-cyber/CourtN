@@ -4,7 +4,7 @@
 
 ## 구조
 - `CourtN/Core/` — Foundation 만 쓰는 계산 코드. SwiftUI · UIKit 을 import 하지 않는다 (Linux 에서 `swift test` 로 검사).
-  - `Roster/RosterParser` 카톡 명단 · `Bracket/BracketGenerator` 대진(벌점 최소화, 씨앗 고정 가능) · `Settlement/Settlement` 차등 N빵(정수 분수 계산)
+  - `Roster/RosterParser` 명단 글 읽기 · `Bracket/BracketGenerator` 대진(벌점 최소화, 씨앗 고정 가능) · `Settlement/Settlement` 차등 N빵(정수 분수 계산)
 - `CourtN/Data/CourtStore` — 화면이 쓰는 유일한 저장소. `Documents/courtn.json` 하나에 저장.
 - `CourtN/Features/` 탭별 화면 · `DesignSystem/` 색 · 간격 토큰(`CNColor`, `CNSpace`, `CNRadius`)과 공통 부품(접두사 CN)
 - `project.yml` XcodeGen 설정 · `Package.swift` 는 Core 테스트 전용 (앱을 만들지 않는다)

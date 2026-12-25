@@ -15,6 +15,8 @@ struct Meeting: Identifiable, Codable, Equatable {
     var schedule: Schedule?
     var settlement = SettlementOptions()
     var paidPlayerIDs: Set<UUID> = []
+    /// 총무가 직접 고친 정산 공지. nil = 자동 문구 (이 항목이 없는 예전 저장 파일도 nil 로 읽는다)
+    var customNotice: String?
 
     static let courtRange = 1...6
     static let minuteRange = 30...480

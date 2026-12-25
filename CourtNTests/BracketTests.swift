@@ -235,7 +235,7 @@ final class BracketTests: XCTestCase {
     }
 
     func testBracketText() {
-        let p = ["한울", "아름", "지원", "재순", "민지"].map { Player(name: $0) }
+        let p = ["서연", "하늘", "유진", "지훈", "수아"].map { Player(name: $0) }
         var meeting = Meeting(name: "루키즈", date: Sample.date, courtName: "올림픽공원", players: p)
         let round = Round(number: 2, matches: [Match(court: 1, teamA: [p[0].id, p[1].id], teamB: [p[2].id, p[3].id], scoreA: 6, scoreB: 4)], resting: [p[4].id])
         meeting.schedule = Schedule(mode: .random, minutesPerGame: 30, rounds: [round])
@@ -244,8 +244,8 @@ final class BracketTests: XCTestCase {
         12월 28일(월) 19:00 · 올림픽공원
 
         [2R] 19:30
-        1코트  한울·아름 vs 지원·재순 (6:4)
-        휴식  민지
+        1코트  서연·하늘 vs 유진·지훈 (6:4)
+        휴식  수아
         """)
     }
 

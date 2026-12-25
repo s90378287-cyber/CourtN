@@ -98,7 +98,7 @@ struct PlayerFormSheet: View {
                 .accessibilityIdentifier("edit.name")
         } footer: {
             if isDuplicate {
-                Text("같은 이름이 있어요. 구별되게 적어 주세요. (예: 한울B)").foregroundStyle(CNColor.warning)
+                Text("같은 이름이 있어요. 구별되게 적어 주세요. (예: 서연B)").foregroundStyle(CNColor.warning)
             } else if !addedNames.isEmpty {
                 Text("\(addedNames.count)명 추가했어요: \(addedNames.joined(separator: ", "))")
                     .accessibilityIdentifier("edit.added")

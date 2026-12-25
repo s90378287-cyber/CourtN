@@ -82,14 +82,14 @@ struct MeetingView: View {
         }
     }
 
-    /// 직접 추가가 기본, 카톡 복붙과 저장된 명단은 작은 보조 버튼
+    /// 직접 추가가 기본, 명단 복붙과 저장된 명단은 작은 보조 버튼
     private var addButtons: some View {
         VStack(spacing: CNSpace.xs) {
             Button { sheet = .add } label: { Label("선수 추가", systemImage: "plus") }
                 .buttonStyle(CNPrimaryButtonStyle())
                 .accessibilityIdentifier("roster.add")
             HStack(spacing: CNSpace.s) {
-                helperButton("카톡 복붙", icon: "doc.on.clipboard", identifier: "roster.paste") { sheet = .paste }
+                helperButton("명단 복붙", icon: "doc.on.clipboard", identifier: "roster.paste") { sheet = .paste }
                 Divider().frame(height: 14)
                 helperButton("저장된 명단", icon: "archivebox", identifier: "roster.load") { sheet = .archive }
             }

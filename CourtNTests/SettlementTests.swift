@@ -109,7 +109,7 @@ final class SettlementTests: XCTestCase {
     }
 
     func testNoticeText() {
-        var players = ["한울", "아름", "지원", "재순"].map { Player(name: $0) }
+        var players = ["서연", "하늘", "유진", "지훈"].map { Player(name: $0) }
         players[2].isGuest = true
         players[3].attendance = Attendance(.late, percent: 50)
         let meeting = Meeting(
@@ -117,7 +117,7 @@ final class SettlementTests: XCTestCase {
             players: players, settlement: .init(guestSurcharge: 2_000)
         )
         // (72,000 − 2,000) ÷ 3.5 = 20,000
-        let text = SettlementNotice.make(meeting: meeting, account: BankAccount(bank: "카카오뱅크", number: "3333-01-1234567", holder: "김한울"), calendar: Sample.seoul)
+        let text = SettlementNotice.make(meeting: meeting, account: BankAccount(bank: "코트은행", number: "3333-01-1234567", holder: "이서연"), calendar: Sample.seoul)
         XCTAssertEqual(text, """
         🎾 루키즈 정산 안내
         12월 28일(월) · 올림픽공원 · 4명
@@ -125,14 +125,29 @@ final class SettlementTests: XCTestCase {
         총 72,000원
         (코트비 60,000 + 캔볼비 12,000)
         💰 1인 20,000원
-        · 게스트 22,000원 (지원)
-        · 지각 10,000원 (재순)
+        · 게스트 22,000원 (유진)
+        · 지각 10,000원 (지훈)
 
-        🏦 카카오뱅크 3333-01-1234567 (김한울)
+        🏦 코트은행 3333-01-1234567 (이서연)
 
-        입금 후 톡 남겨 주세요 🙏
+        입금 후 알려 주세요 🙏
         """)
         XCTAssertFalse(SettlementNotice.make(meeting: meeting, account: BankAccount()).contains("🏦"))
+    }
+
+    /// 고치지 않았으면 비용을 따라가고, 고쳤으면 비용이 바뀌어도 그대로 둔다
+    func testCustomNoticeIsKeptUntilReset() {
+        var meeting = Meeting(courtFee: 40_000, players: Sample.players(4))
+        let account = BankAccount()
+        XCTAssertTrue(SettlementNotice.text(meeting: meeting, account: account).contains("1인 10,000원"))
+        meeting.courtFee = 80_000
+        XCTAssertTrue(SettlementNotice.text(meeting: meeting, account: account).contains("1인 20,000원"))
+
+        meeting.customNotice = "8시까지 부탁해요"
+        meeting.courtFee = 120_000
+        XCTAssertEqual(SettlementNotice.text(meeting: meeting, account: account), "8시까지 부탁해요")
+        meeting.customNotice = nil
+        XCTAssertTrue(SettlementNotice.text(meeting: meeting, account: account).contains("1인 30,000원"))
     }
 
     func testUnpaidCount() {
