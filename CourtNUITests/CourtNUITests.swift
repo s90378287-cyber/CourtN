@@ -287,6 +287,9 @@ final class CourtNUITests: XCTestCase {
         }
         XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 15), "키보드가 안 나왔어요")
         field.typeText(text)
+        // 앱이 글자를 다 받기 전에 저장을 누르면 앞 글자만 저장된다 (숫자 칸은 쉼표를 넣어 보여 준다)
+        func plain(_ text: String) -> String { text.replacingOccurrences(of: ",", with: "") }
+        XCTAssertTrue(wait(30) { plain(field.value as? String ?? "").contains(plain(text)) }, "입력이 다 들어가지 않았어요: \(field.value ?? "")")
     }
 
     private func dismissKeyboard() {
@@ -294,7 +297,7 @@ final class CourtNUITests: XCTestCase {
         let done = app.buttons["완료"].firstMatch
         for _ in 0..<3 {
             if done.exists { done.tap() }
-            if wait(8, { !self.app.keyboards.firstMatch.exists }) { return }
+            if wait(20, { !self.app.keyboards.firstMatch.exists }) { return }
         }
         XCTFail("키보드가 내려가지 않아요")
     }

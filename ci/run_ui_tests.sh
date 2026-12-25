@@ -46,9 +46,14 @@ run_once() {  # <테스트> <회차>
 # 느릴 때 무엇이 CPU 를 쓰는지 알 수 있게 1분마다 부하와 상위 프로세스 6개를 남긴다
 LOAD="$SHOTS/ui-load-$GROUP.txt"
 : > "$LOAD"
+# 사진 분석 데몬(mediaanalysisd)은 테스트와 상관없이 CPU 를 100~200% 써서 화면 조회가 시간 초과되게 한다.
+# 끄면 다시 켜지므로 멈춰만 둔다(SIGSTOP). 새로 켜질 수 있어 10초마다 확인한다.
 while :; do
-  { date +%T; uptime; ps -Aco pcpu,comm | sort -rn | head -6; } >> "$LOAD" 2>&1
-  sleep 60
+  { date +%T; uptime; ps -Aco pcpu,comm | sort -rn | head -6; pgrep -fl mediaanalysisd; } >> "$LOAD" 2>&1
+  for _ in 1 2 3 4 5 6; do
+    sudo -n pkill -STOP -x mediaanalysisd 2>/dev/null
+    sleep 10
+  done
 done &
 monitor=$!
 trap 'kill "$monitor" 2>/dev/null' EXIT
