@@ -9,8 +9,8 @@ options:
 settings:
   base:
     SWIFT_VERSION: "5.0"
-    MARKETING_VERSION: "0.1.0"
-    CURRENT_PROJECT_VERSION: "1"
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"  # 업로드할 때는 testflight.yml 이 실행 번호로 바꾼다
     # 홈 화면에 보이는 이름. CourtN/Core/AppBrand.swift 와 같게 둔다 (단위 테스트가 확인한다)
     APP_DISPLAY_NAME: 코트N
 
@@ -43,7 +43,7 @@ targets:
         PRODUCT_NAME: CourtN
         PRODUCT_BUNDLE_IDENTIFIER: com.hanwool.courtn
         DEVELOPMENT_TEAM: 93KA7V67F7
-        TARGETED_DEVICE_FAMILY: "1,2"
+        TARGETED_DEVICE_FAMILY: "1"  # iPhone 전용
         GENERATE_INFOPLIST_FILE: NO
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
 
