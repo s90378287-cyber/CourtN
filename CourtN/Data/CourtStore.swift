@@ -7,7 +7,7 @@ import Observation
 final class CourtStore {
     private(set) var data: AppData
     var alertMessage: String?
-    var isArchiveOpen = false
+    var isSheetOpen = false
     private(set) var toast: Toast?
     private(set) var isGenerating = false
 

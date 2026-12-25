@@ -25,8 +25,8 @@ struct ArchiveView: View {
         }
         .overlay(alignment: .bottom) { ToastView() }
         .storeAlert()
-        .onAppear { store.isArchiveOpen = true }
-        .onDisappear { store.isArchiveOpen = false }
+        .onAppear { store.isSheetOpen = true }
+        .onDisappear { store.isSheetOpen = false }
     }
 
     private var rosterSection: some View {
