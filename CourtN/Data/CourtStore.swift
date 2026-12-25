@@ -10,6 +10,8 @@ final class CourtStore {
     var isSheetOpen = false
     private(set) var toast: Toast?
     private(set) var isGenerating = false
+    /// 개인 지출에 적었던 항목 (최근순)
+    private(set) var recentExpenseLabels: [String]
 
     struct Toast: Equatable {
         let id = UUID()
@@ -17,13 +19,17 @@ final class CourtStore {
     }
 
     @ObservationIgnored private let file: AppDataFile
+    @ObservationIgnored private let recentLabels: RecentLabels
     @ObservationIgnored private var pendingSave: Task<Void, Never>?
     /// 저장 파일을 읽지도 옮기지도 못했으면 덮어쓰지 않게 저장을 막는다
     @ObservationIgnored private var canSave = true
     @ObservationIgnored private var hasUnsavedChanges = false
 
-    init(file: AppDataFile) {
+    init(file: AppDataFile, defaults: UserDefaults) {
         self.file = file
+        let recent = RecentLabels(defaults: defaults)
+        recentLabels = recent
+        recentExpenseLabels = recent.all
         data = AppData()
         do {
             switch try file.load() {
@@ -107,6 +113,7 @@ final class CourtStore {
         if change == .replace {
             meeting.schedule = nil
             meeting.paidPlayerIDs = []
+            meeting.personalExpenses = []
         }
         return true
     }
@@ -123,6 +130,20 @@ final class CourtStore {
     func removePlayer(_ id: UUID) {
         meeting.players.removePlayer(id)
         meeting.paidPlayerIDs.remove(id)
+        meeting.personalExpenses.removeAll { $0.playerID == id }
+    }
+
+    // MARK: 개인 지출
+
+    /// 새 지출이면 더하고, 있던 지출이면 고친다. 항목 이름은 다음에 제안하게 기억한다.
+    func saveExpense(_ expense: PersonalExpense) {
+        if let i = meeting.personalExpenses.firstIndex(where: { $0.id == expense.id }) {
+            meeting.personalExpenses[i] = expense
+        } else {
+            meeting.personalExpenses.append(expense)
+        }
+        recentLabels.add(expense.label)
+        recentExpenseLabels = recentLabels.all
     }
 
     // MARK: 대진표
@@ -259,6 +280,8 @@ final class CourtStore {
 
     func resetAll() {
         data = AppData()
+        recentLabels.clear()
+        recentExpenseLabels = []
         changed()
         showToast("모두 지웠어요")
     }

@@ -119,6 +119,27 @@ final class ModelTests: XCTestCase {
         XCTAssertNil(try AppDataFile.decode(old).current.customNotice)
     }
 
+    func testPersonalExpensesAreSavedAndOldFilesHaveNone() throws {
+        var data = AppData()
+        data.current = Meeting(name: "우리모임", date: Sample.date, courtFee: 80_000, players: Sample.players(4))
+        data.current.paidPlayerIDs = [data.current.players[0].id]
+        data.current.customNotice = "8시까지 부탁해요"
+        data.current.settlement = .init(rounding: .thousand, guestSurcharge: 2_000, partialDiscount: .percent(30))
+        // 이 기능이 생기기 전 파일: 두 키가 없다
+        var json = try XCTUnwrap(JSONSerialization.jsonObject(with: AppDataFile.encode(data)) as? [String: Any])
+        var current = try XCTUnwrap(json["current"] as? [String: Any])
+        var settlement = try XCTUnwrap(current["settlement"] as? [String: Any])
+        XCTAssertNotNil(current.removeValue(forKey: "personalExpenses"))
+        XCTAssertNotNil(settlement.removeValue(forKey: "usesPartialDiscount"))
+        current["settlement"] = settlement
+        json["current"] = current
+        XCTAssertEqual(try AppDataFile.decode(JSONSerialization.data(withJSONObject: json)), data)
+
+        data.current.personalExpenses = [PersonalExpense(playerID: data.current.players[1].id, label: "캔볼", amount: 9_000)]
+        data.current.settlement.usesPartialDiscount = false
+        XCTAssertEqual(try AppDataFile.decode(AppDataFile.encode(data)), data)
+    }
+
     func testGuideCoversLevelsInOrder() {
         XCTAssertEqual(NTRPGuide.levels.map(\.score), ["1.5", "2.0", "2.5", "3.0", "3.5", "4.0", "4.5+"])
     }
