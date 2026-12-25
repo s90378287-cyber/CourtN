@@ -89,6 +89,9 @@ schemes:
         CourtNTests: [test]
         CourtNUITests: [test]
     test:
+      # 기본값은 UI 테스트 내내 화면을 녹화한다. 느린 인텔 러너에 부담이라 끄고, 캡처는 테스트가 직접 남긴다
+      captureScreenshotsAutomatically: false
+      preferredScreenCaptureFormat: screenshots
       targets:
         - CourtNTests
         - CourtNUITests

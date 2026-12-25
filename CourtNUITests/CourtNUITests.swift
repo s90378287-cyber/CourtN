@@ -290,9 +290,13 @@ final class CourtNUITests: XCTestCase {
     }
 
     private func dismissKeyboard() {
+        // 느린 러너에서는 탭이 씹힐 수 있어 키보드가 남아 있으면 다시 누른다
         let done = app.buttons["완료"].firstMatch
-        if done.exists { done.tap() }
-        XCTAssertTrue(wait { !self.app.keyboards.firstMatch.exists }, "키보드가 내려가지 않아요")
+        for _ in 0..<3 {
+            if done.exists { done.tap() }
+            if wait(8, { !self.app.keyboards.firstMatch.exists }) { return }
+        }
+        XCTFail("키보드가 내려가지 않아요")
     }
 
     private func wait(_ timeout: TimeInterval = 15, _ condition: () -> Bool) -> Bool {

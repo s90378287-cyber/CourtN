@@ -15,7 +15,7 @@ run_once() {  # <테스트> <회차>
   xcodebuild test-without-building \
     -project CourtN.xcodeproj -scheme CourtNCI -destination "id=$UDID" \
     -derivedDataPath "$DD" -only-testing:"CourtNUITests/CourtNUITests/$1" \
-    -resultBundlePath "$LOGS/$1-$2.xcresult" \
+    -resultBundlePath "$LOGS/$1-$2.xcresult" -collect-test-diagnostics never \
     CODE_SIGNING_ALLOWED=NO > "$log" 2>&1 &
   pid=$!
   while kill -0 "$pid" 2>/dev/null; do
@@ -42,6 +42,16 @@ run_once() {  # <테스트> <회차>
   tail -60 "$log" > "$SHOTS/ui-tail-$1-$2.txt"
   return $code
 }
+
+# 느릴 때 무엇이 CPU 를 쓰는지 알 수 있게 1분마다 부하와 상위 프로세스 6개를 남긴다
+LOAD="$SHOTS/ui-load-$GROUP.txt"
+: > "$LOAD"
+while :; do
+  { date +%T; uptime; ps -Aco pcpu,comm | sort -rn | head -6; } >> "$LOAD" 2>&1
+  sleep 60
+done &
+monitor=$!
+trap 'kill "$monitor" 2>/dev/null' EXIT
 
 failed=0
 for test in "$@"; do
