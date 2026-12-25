@@ -17,6 +17,8 @@ struct Meeting: Identifiable, Codable, Equatable {
     var paidPlayerIDs: Set<UUID> = []
     /// 총무가 직접 고친 정산 공지. nil = 자동 문구 (이 항목이 없는 예전 저장 파일도 nil 로 읽는다)
     var customNotice: String?
+    /// 선수가 먼저 낸 돈. 총비용에 더하고 낸 사람 몫에서 뺀다.
+    var personalExpenses: [PersonalExpense] = []
 
     static let courtRange = 1...6
     static let minuteRange = 30...480
@@ -26,6 +28,7 @@ struct Meeting: Identifiable, Codable, Equatable {
         Date(timeIntervalSince1970: (date.timeIntervalSince1970 / 3600).rounded(.down) * 3600 + 3600)
     }
 
+    /// 함께 걷어야 하는 비용 (개인 지출은 빼고). 개인 지출까지 더한 금액은 `settlementResult.total`.
     var totalCost: Int { courtFee + ballFee + otherFee }
 
     /// 새 모임으로 넘어갈 때 보관할 만한 내용이 있는지
@@ -46,6 +49,43 @@ struct Meeting: Identifiable, Codable, Equatable {
         guard let schedule else { return false }
         return Set(schedule.playerIDs) != Set(players.map(\.id))
     }
+}
+
+extension Meeting {
+    /// `personalExpenses` 가 없는 예전 저장 파일도 읽는다 (없으면 빈 목록)
+    init(from decoder: Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        self.init(
+            id: try values.decode(UUID.self, forKey: .id),
+            name: try values.decode(String.self, forKey: .name),
+            date: try values.decode(Date.self, forKey: .date),
+            courtName: try values.decode(String.self, forKey: .courtName),
+            courtCount: try values.decode(Int.self, forKey: .courtCount),
+            totalMinutes: try values.decode(Int.self, forKey: .totalMinutes),
+            courtFee: try values.decode(Int.self, forKey: .courtFee),
+            ballFee: try values.decode(Int.self, forKey: .ballFee),
+            otherFee: try values.decode(Int.self, forKey: .otherFee),
+            players: try values.decode([Player].self, forKey: .players),
+            bracketOptions: try values.decode(BracketOptions.self, forKey: .bracketOptions),
+            schedule: try values.decodeIfPresent(Schedule.self, forKey: .schedule),
+            settlement: try values.decode(SettlementOptions.self, forKey: .settlement),
+            paidPlayerIDs: try values.decode(Set<UUID>.self, forKey: .paidPlayerIDs),
+            customNotice: try values.decodeIfPresent(String.self, forKey: .customNotice),
+            personalExpenses: try values.decodeIfPresent([PersonalExpense].self, forKey: .personalExpenses) ?? []
+        )
+    }
+}
+
+/// 선수 한 명이 모임을 위해 먼저 낸 돈 (캔볼 · 물 …)
+struct PersonalExpense: Identifiable, Codable, Equatable {
+    var id = UUID()
+    var playerID: UUID
+    var label: String
+    var amount: Int
+
+    /// 바로 고르는 이름. 이 밖의 이름은 '기타'를 고르고 직접 적는다.
+    static let presets = ["캔볼", "테니스볼", "물", "간식"]
+    static let otherLabel = "기타"
 }
 
 /// 보관함에 저장한 모임 명단 (우리모임, 평일모임 …)

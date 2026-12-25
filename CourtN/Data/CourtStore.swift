@@ -107,6 +107,7 @@ final class CourtStore {
         if change == .replace {
             meeting.schedule = nil
             meeting.paidPlayerIDs = []
+            meeting.personalExpenses = []
         }
         return true
     }
@@ -123,6 +124,7 @@ final class CourtStore {
     func removePlayer(_ id: UUID) {
         meeting.players.removePlayer(id)
         meeting.paidPlayerIDs.remove(id)
+        meeting.personalExpenses.removeAll { $0.playerID == id }
     }
 
     // MARK: 대진표

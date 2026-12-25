@@ -26,7 +26,7 @@ jobs:
       matrix:
         include:
           - group: 1
-            tests: testAddPlayersByTouch testMeetingAndRoster testTypedNamesAndArchive testDarkMode
+            tests: testAddPlayersByTouch testMeetingAndRoster testTypedNamesAndArchive testDarkMode testPersonalExpenses
           - group: 2
             tests: testBracketAndScore testShareImage testSettlement testNoticeEdit
 

@@ -297,6 +297,64 @@ final class CourtNUITests: XCTestCase {
         shot("09e-notice-restored")
     }
 
+    // MARK: - 개인 지출: 선수 · 라벨 · 금액 → 공제 → 직접 입력 라벨 → 지각 차등 끄기 → 지우기
+
+    func testPersonalExpenses() throws {
+        launch(sandbox: "expense", roster: Self.roster, seed: "players")
+        XCTAssertTrue(app.tabBars.buttons["정산"].waitForExistence(timeout: 60))
+        app.tabBars.buttons["정산"].tap()
+        XCTAssertTrue(element("settle.unpaid").waitForExistence(timeout: 20))
+
+        addExpense(player: "박지훈", label: "캔볼", amount: "9000", shotName: "16-expense-sheet")
+        XCTAssertTrue(waitForLabel(element("expense.박지훈.캔볼"), containing: "9,000원"), "개인 지출이 추가되지 않았어요")
+        // 105,000 ÷ 8.5 = 12,352.9 → 12,400 · 박지훈 3,352.9 → 3,400 · 지각 6,176.4 → 6,200
+        let notice = element("settle.notice")
+        for expected in ["총 105,000원", "캔볼 9,000(박지훈)", "1인 12,400원", "박지훈 3,400원 (캔볼 9,000 공제)", "지각 6,200원 (정우진)"] {
+            XCTAssertTrue(waitForLabel(notice, containing: expected), "\(expected) 없음: \(notice.label)")
+        }
+
+        // 여러 명 · 직접 입력 라벨
+        addExpense(player: "이서연", label: "기타", custom: "그립", amount: "5000")
+        XCTAssertTrue(waitForLabel(element("expense.이서연.그립"), containing: "5,000원"))
+        shot("16b-expense-list")
+
+        // 차등 끄기: 110,000 ÷ 9 = 12,222.2 → 12,300
+        _ = scrolled("settle.partialToggle")
+        app.switches["settle.partialToggle"].firstMatch.tap()
+        XCTAssertTrue(wait { !notice.label.contains("지각") }, "차등을 껐는데 지각 줄이 남아 있어요: \(notice.label)")
+        for expected in ["1인 12,300원", "이서연 7,300원 (그립 5,000 공제)", "박지훈 3,300원 (캔볼 9,000 공제)"] {
+            XCTAssertTrue(notice.label.contains(expected), "\(expected) 없음: \(notice.label)")
+        }
+        shot("16c-expense-notice", scrollTo: element("settle.copy"))
+        XCTAssertTrue(scrolled("pay.박지훈").label.contains("캔볼 9,000 공제"))
+        shot("16d-expense-payments")
+
+        // 모두 지우면 카드가 사라진다
+        for key in ["박지훈.캔볼", "이서연.그립"] {
+            scrollUp(to: element("expense.\(key).delete"))
+            element("expense.\(key).delete").tap()
+            XCTAssertTrue(wait { !self.element("expense.\(key)").exists }, "\(key) 지출이 안 지워졌어요")
+        }
+        XCTAssertTrue(waitForLabel(notice, containing: "총 96,000원"))
+        XCTAssertFalse(notice.label.contains("공제"))
+    }
+
+    private func addExpense(player: String, label: String, custom: String? = nil, amount: String, shotName: String? = nil) {
+        scrolled("settle.addExpense").tap()
+        XCTAssertTrue(element("expense.player").waitForExistence(timeout: 15), "개인 지출 시트가 안 열렸어요")
+        element("expense.player").tap()
+        let choice = app.buttons[player].firstMatch
+        XCTAssertTrue(choice.waitForExistence(timeout: 15), "선수 목록이 안 열렸어요")
+        choice.tap()
+        XCTAssertTrue(wait { self.element("expense.label.\(label)").isHittable })
+        element("expense.label.\(label)").tap()
+        if let custom { type(custom, into: element("expense.custom")) }
+        type(amount, into: element("expense.amount"))
+        if let shotName { shot(shotName) }
+        element("expense.save").tap()
+        XCTAssertTrue(wait { !self.element("expense.save").exists }, "개인 지출 시트가 안 닫혔어요")
+    }
+
     // MARK: - 직접 타이핑 + 보관함 저장 · 불러오기
 
     func testTypedNamesAndArchive() throws {

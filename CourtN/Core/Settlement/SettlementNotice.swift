@@ -16,10 +16,14 @@ enum SettlementNotice {
             + ["\(meeting.players.count)명"]).joined(separator: " · "))
         lines.append("")
 
-        lines.append("총 \(Formats.won(meeting.totalCost))")
+        lines.append("총 \(Formats.won(result.total))")
         let costs = [("코트비", meeting.courtFee), ("캔볼비", meeting.ballFee), ("기타", meeting.otherFee)].filter { $0.1 > 0 }
-        if costs.count > 1 {
-            lines.append("(" + costs.map { "\($0.0) \(Formats.number($0.1))" }.joined(separator: " + ") + ")")
+            .map { "\($0.0) \(Formats.number($0.1))" }
+        let expenses = result.shares.flatMap { share in
+            share.expenses.mergedByLabel.map { "\($0.label) \(Formats.number($0.amount))(\(share.name))" }
+        }
+        if costs.count > 1 || !expenses.isEmpty {
+            lines.append("(" + (costs + expenses).joined(separator: " + ") + ")")
         }
 
         // 기본 금액이 같은 사람은 한 줄로 끝내고, 다른 금액만 이름을 적는다
@@ -28,10 +32,16 @@ enum SettlementNotice {
             lines.append("💰 1인 \(Formats.won(base))")
         }
         var groups: [(title: String, amount: Int, names: [String])] = []
-        for share in result.shares where share.isGuest || share.attendance.isPartial {
-            if let base, share.amount == base { continue }
+        var deductions: [String] = []
+        for share in result.shares {
             let title = [share.isGuest ? "게스트" : nil, share.attendance.isPartial ? share.attendance.kind.label : nil]
                 .compactMap { $0 }.joined(separator: "·")
+            if let deduction = share.deductionLabel {
+                let amount = share.refund > 0 ? "\(Formats.won(share.refund)) 돌려받기" : Formats.won(share.amount)
+                deductions.append("· \(share.name) \(amount) (\([title, deduction].filter { !$0.isEmpty }.joined(separator: ", ")))")
+                continue
+            }
+            if title.isEmpty || share.amount == base { continue }
             if let i = groups.firstIndex(where: { $0.title == title && $0.amount == share.amount }) {
                 groups[i].names.append(share.name)
             } else {
@@ -41,6 +51,8 @@ enum SettlementNotice {
         for group in groups {
             lines.append("· \(group.title) \(Formats.won(group.amount)) (\(group.names.joined(separator: ", ")))")
         }
+
+        lines += deductions
 
         if account.isComplete {
             lines.append("")
