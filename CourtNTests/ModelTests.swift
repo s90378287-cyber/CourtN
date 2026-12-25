@@ -85,10 +85,10 @@ final class ModelTests: XCTestCase {
         var players = Sample.players(9)
         players.setPair(players[0].id, with: players[1].id)
         var data = AppData()
-        data.current = Meeting(name: "루키즈", date: Sample.date, courtFee: 1, players: players, settlement: .init(partialDiscount: .amount(3_000)))
+        data.current = Meeting(name: "우리모임", date: Sample.date, courtFee: 1, players: players, settlement: .init(partialDiscount: .amount(3_000)))
         data.current.schedule = try BracketGenerator.generate(players: players, courts: 2, rounds: 3, mode: .mixed, seed: 1)
         data.current.paidPlayerIDs = [players[3].id]
-        data.rosters = [SavedRoster(name: "럽포", players: players, updatedAt: Sample.date)]
+        data.rosters = [SavedRoster(name: "평일모임", players: players, updatedAt: Sample.date)]
         data.account = BankAccount(bank: "은행", number: "1", holder: "총무")
         try file.save(data)
         XCTAssertEqual(try file.load(), .loaded(data))

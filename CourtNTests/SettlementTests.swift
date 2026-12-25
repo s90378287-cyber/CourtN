@@ -113,14 +113,14 @@ final class SettlementTests: XCTestCase {
         players[2].isGuest = true
         players[3].attendance = Attendance(.late, percent: 50)
         let meeting = Meeting(
-            name: "루키즈", date: Sample.date, courtName: "올림픽공원", courtFee: 60_000, ballFee: 12_000,
+            name: "우리모임", date: Sample.date, courtName: "중앙코트", courtFee: 60_000, ballFee: 12_000,
             players: players, settlement: .init(guestSurcharge: 2_000)
         )
         // (72,000 − 2,000) ÷ 3.5 = 20,000
         let text = SettlementNotice.make(meeting: meeting, account: BankAccount(bank: "코트은행", number: "3333-01-1234567", holder: "이서연"), calendar: Sample.seoul)
         XCTAssertEqual(text, """
-        🎾 루키즈 정산 안내
-        12월 28일(월) · 올림픽공원 · 4명
+        🎾 우리모임 정산 안내
+        12월 28일(월) · 중앙코트 · 4명
 
         총 72,000원
         (코트비 60,000 + 캔볼비 12,000)

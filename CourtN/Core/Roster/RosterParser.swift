@@ -309,7 +309,7 @@ enum RosterParser {
                     }
                     return
                 }
-                // "장소: 올림픽공원" · "회비: 만원"
+                // "장소: 중앙코트" · "회비: 만원"
                 ignored.append(original)
                 return
             }
@@ -347,7 +347,7 @@ enum RosterParser {
                 ignored.append(original)
                 return
             }
-            // 번호도 기호도 없는 "루키즈 정모" · "올림픽공원 3번 코트" 같은 제목
+            // 번호도 기호도 없는 "우리모임 정모" · "중앙코트 3번 코트" 같은 제목
             if !numbered, !explicit, !isList, !hasInfo, hasNoise {
                 let onlyJoinWords = text.split(separator: " ").map(String.init).filter { attributes(of: $0) == [.noise] }
                     .allSatisfy { joinWords.contains($0) || $0.contains("참석") || $0.contains("참가") || ["님", "씨", "총무", "회장", "코치"].contains($0) }

@@ -33,9 +33,9 @@ final class RosterParserTests: XCTestCase {
 
     func testHeaderAndEmptySlotsAreNotPlayers() {
         let roster = RosterParser.parse("""
-        🎾 루키즈 토요 정모 🎾
+        🎾 우리모임 토요 정모 🎾
         12/28(토) 19:00~21:00
-        장소: 올림픽공원 3번 코트
+        장소: 중앙코트 3번 코트
         회비 15,000원
         선착순 8명 모집합니다!
 
@@ -54,7 +54,7 @@ final class RosterParserTests: XCTestCase {
     }
 
     func testTitleAboveUnnumberedList() {
-        let roster = RosterParser.parse("🎾 럽포 일요 정모\n회비 15,000원\n올림픽공원 3번 코트\n서연, 하늘, 유진, 지훈")
+        let roster = RosterParser.parse("🎾 평일모임 일요 정모\n회비 15,000원\n중앙코트 3번 코트\n서연, 하늘, 유진, 지훈")
         XCTAssertEqual(roster.players.map(\.name), ["서연", "하늘", "유진", "지훈"])
         XCTAssertEqual(roster.ignoredLines.count, 3)
     }

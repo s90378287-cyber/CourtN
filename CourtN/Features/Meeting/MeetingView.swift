@@ -39,7 +39,7 @@ struct MeetingView: View {
                 }
             }
             .alert("모임 명단 저장", isPresented: $asksRosterName) {
-                TextField("모임 이름 (예: 루키즈)", text: $rosterName)
+                TextField("모임 이름 입력", text: $rosterName)
                 Button("저장") { store.saveRoster(named: rosterName) }
                 Button("취소", role: .cancel) {}
             } message: {
@@ -135,8 +135,8 @@ private struct MeetingInfoCard: View {
     var body: some View {
         @Bindable var store = store
         CNCard(title: "모임 정보") {
-            field("모임 이름", prompt: "예: 루키즈", text: $store.meeting.name, identifier: "meeting.name")
-            field("코트", prompt: "예: 올림픽공원", text: $store.meeting.courtName, identifier: "meeting.court")
+            field("모임 이름", prompt: "모임 이름 입력", text: $store.meeting.name, identifier: "meeting.name")
+            field("코트", prompt: "코트 이름 입력", text: $store.meeting.courtName, identifier: "meeting.court")
             CNRow(title: "날짜") {
                 DatePicker("날짜", selection: $store.meeting.date)
                     .labelsHidden()

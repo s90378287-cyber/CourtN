@@ -236,12 +236,12 @@ final class BracketTests: XCTestCase {
 
     func testBracketText() {
         let p = ["서연", "하늘", "유진", "지훈", "수아"].map { Player(name: $0) }
-        var meeting = Meeting(name: "루키즈", date: Sample.date, courtName: "올림픽공원", players: p)
+        var meeting = Meeting(name: "우리모임", date: Sample.date, courtName: "중앙코트", players: p)
         let round = Round(number: 2, matches: [Match(court: 1, teamA: [p[0].id, p[1].id], teamB: [p[2].id, p[3].id], scoreA: 6, scoreB: 4)], resting: [p[4].id])
         meeting.schedule = Schedule(mode: .random, minutesPerGame: 30, rounds: [round])
         XCTAssertEqual(BracketText.make(meeting: meeting, schedule: meeting.schedule!, calendar: Sample.seoul), """
-        🎾 루키즈 대진표
-        12월 28일(월) 19:00 · 올림픽공원
+        🎾 우리모임 대진표
+        12월 28일(월) 19:00 · 중앙코트
 
         [2R] 19:30
         1코트  서연·하늘 vs 유진·지훈 (6:4)

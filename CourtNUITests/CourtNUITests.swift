@@ -1,13 +1,13 @@
 import XCTest
 
 /// 사람이 쓰듯 앱을 조작하는 테스트. 실제 기록과 떨어진 임시 파일(UITEST_SANDBOX)만 쓴다.
-/// 이름은 모두 개발 지침에 적힌 예시다. 단계별 화면은 UITEST_SCREENSHOT_DIR 에 PNG 로 남긴다.
+/// 이름은 모두 지어낸 것이다. 단계별 화면은 UITEST_SCREENSHOT_DIR 에 PNG 로 남긴다.
 final class CourtNUITests: XCTestCase {
     private var app: XCUIApplication!
 
     private static let roster = """
-    🎾 루키즈 월요 정모
-    장소: 올림픽공원
+    🎾 우리모임 월요 정모
+    장소: 중앙코트
     1. 이서연(여/2.5)
     2. 박지훈(남/3.0)
     3. 김하늘 게스트
@@ -105,9 +105,9 @@ final class CourtNUITests: XCTestCase {
     func testMeetingAndRoster() throws {
         launch(sandbox: "meeting", roster: Self.roster)
         XCTAssertTrue(element("meeting.name").waitForExistence(timeout: 60))
-        type("루키즈", into: scrolled("meeting.name"))
+        type("우리모임", into: scrolled("meeting.name"))
         dismissKeyboard()
-        type("올림픽공원", into: scrolled("meeting.court"))
+        type("중앙코트", into: scrolled("meeting.court"))
         dismissKeyboard()  // 키보드가 아래 칸을 가리지 않게
         type("80000", into: scrolled("meeting.courtFee"))
         dismissKeyboard()
@@ -313,11 +313,11 @@ final class CourtNUITests: XCTestCase {
         scrolled("roster.save").tap()
         let field = app.alerts.textFields.firstMatch
         XCTAssertTrue(field.waitForExistence(timeout: 15))
-        field.typeText("럽포")
+        field.typeText("평일모임")
         app.alerts.buttons["저장"].tap()
 
         element("meeting.archive").tap()
-        XCTAssertTrue(element("archive.roster.럽포").waitForExistence(timeout: 15), "저장한 명단이 없어요")
+        XCTAssertTrue(element("archive.roster.평일모임").waitForExistence(timeout: 15), "저장한 명단이 없어요")
         shot("13-archive")
         element("archive.new").tap()
         let start = app.buttons.matching(NSPredicate(format: "label == %@ AND identifier != %@", "새 모임 시작", "archive.new")).firstMatch
@@ -326,8 +326,8 @@ final class CourtNUITests: XCTestCase {
         XCTAssertTrue(wait { !self.element("roster.count").exists && self.element("meeting.name").exists }, "새 모임이 비어 있지 않아요")
 
         element("roster.load").tap()  // 선수 추가 아래 '저장된 명단'도 같은 보관함을 연다
-        XCTAssertTrue(element("archive.roster.럽포").waitForExistence(timeout: 15))
-        element("archive.roster.럽포").tap()
+        XCTAssertTrue(element("archive.roster.평일모임").waitForExistence(timeout: 15))
+        element("archive.roster.평일모임").tap()
         XCTAssertTrue(waitForLabel(scrolled("roster.count"), containing: "4명"), "명단을 불러오지 못했어요")
     }
 

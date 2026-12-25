@@ -325,7 +325,7 @@ struct AccountSheet: View {
         NavigationStack {
             Form {
                 Section {
-                    TextField("은행 (예: 국민은행)", text: $account.bank).accessibilityIdentifier("account.bank")
+                    TextField("은행", text: $account.bank).accessibilityIdentifier("account.bank")
                     TextField("계좌번호", text: $account.number)
                         .keyboardType(.numbersAndPunctuation)
                         .accessibilityIdentifier("account.number")

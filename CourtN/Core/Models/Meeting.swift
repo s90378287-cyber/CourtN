@@ -48,7 +48,7 @@ struct Meeting: Identifiable, Codable, Equatable {
     }
 }
 
-/// 보관함에 저장한 모임 명단 (루키즈, 럽포 …)
+/// 보관함에 저장한 모임 명단 (우리모임, 평일모임 …)
 struct SavedRoster: Identifiable, Codable, Equatable {
     var id = UUID()
     var name: String
