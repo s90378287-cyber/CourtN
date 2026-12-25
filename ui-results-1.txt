@@ -1,0 +1,36 @@
+testAddPlayersByTouch #1: 959초
+Test Case '-[CourtNUITests.CourtNUITests testAddPlayersByTouch]' started.
+Test Case '-[CourtNUITests.CourtNUITests testAddPlayersByTouch]' passed (812.540 seconds).
+** TEST EXECUTE SUCCEEDED **
+  41초  Wait for com.hanwool.courtn to idle
+  30초  Checking existence of `"edit.name" TextField`
+  26초  Find the "edit.saveNext" Any
+  22초  Wait for com.hanwool.courtn to idle
+  22초  Checking existence of `"edit.added" Any`
+testMeetingAndRoster #1: 857초
+Test Case '-[CourtNUITests.CourtNUITests testMeetingAndRoster]' started.
+Test Case '-[CourtNUITests.CourtNUITests testMeetingAndRoster]' passed (779.007 seconds).
+** TEST EXECUTE SUCCEEDED **
+  29초  Wait for com.hanwool.courtn to idle
+  14초  Checking existence of `"meeting.ballFee" TextField`
+  10초  Launch com.hanwool.courtn
+  7초  Setting up automation session
+  5초  Find the "meeting.ballFee" TextField
+testTypedNamesAndArchive #1: 205초
+Test Case '-[CourtNUITests.CourtNUITests testTypedNamesAndArchive]' started.
+Test Case '-[CourtNUITests.CourtNUITests testTypedNamesAndArchive]' passed (179.170 seconds).
+** TEST EXECUTE SUCCEEDED **
+  5초  Wait for com.hanwool.courtn to idle
+  5초  Setting up automation session
+  5초  Launch com.hanwool.courtn
+  3초  Wait for com.hanwool.courtn to idle
+  3초  Checking existence of `"roster.count" Any`
+testDarkMode #1: 236초
+Test Case '-[CourtNUITests.CourtNUITests testDarkMode]' started.
+Test Case '-[CourtNUITests.CourtNUITests testDarkMode]' passed (218.677 seconds).
+** TEST EXECUTE SUCCEEDED **
+  5초  Wait for com.hanwool.courtn to idle
+  4초  Setting up automation session
+  3초  Wait for com.hanwool.courtn to idle
+  3초  Launch com.hanwool.courtn
+  3초  Checking existence of `"roster.parse" Any`

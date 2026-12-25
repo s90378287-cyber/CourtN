@@ -1,0 +1,312 @@
+10:07:45
+10:07  up 20 mins, 1 user, load averages: 234.74 319.24 214.10
+ 52.8 diagnosticd
+ 36.9 BackgroundShortcutRunner
+ 27.3 diagnosticd
+ 24.3 apsd
+ 24.0 provjobd1811501399
+ 18.4 amsengagementd
+1065 /System/Library/PrivateFrameworks/MediaAnalysis.framework/Versions/A/mediaanalysisd
+10:08:52
+10:08  up 21 mins, 1 user, load averages: 260.59 304.76 216.03
+ 44.9 diagnosticd
+ 36.3 apsd
+ 25.7 SpringBoard
+ 23.8 amsengagementd
+ 21.8 provjobd1811501399
+ 21.4 diagnosticd
+1065 /System/Library/PrivateFrameworks/MediaAnalysis.framework/Versions/A/mediaanalysisd
+10:10:06
+10:10  up 23 mins, 1 user, load averages: 298.11 300.27 221.39
+ 75.4 com.apple.StreamingUnzipService
+ 65.9 diagnosticd
+ 49.6 nsurlsessiond
+ 42.5 apsd
+ 29.3 diagnosticd
+ 25.6 STExtractionService
+1065 /System/Library/PrivateFrameworks/MediaAnalysis.framework/Versions/A/mediaanalysisd
+10:12:06
+10:12  up 25 mins, 1 user, load averages: 434.72 355.78 253.93
+ 77.6 diagnosticd
+ 42.5 diagnosticd
+ 30.3 coresymbolicationd
+ 27.9 provjobd1811501399
+ 22.3 nsurlsessiond
+ 17.6 apsd
+1065 /System/Library/PrivateFrameworks/MediaAnalysis.framework/Versions/A/mediaanalysisd
+10:13:32
+10:13  up 26 mins, 1 user, load averages: 222.37 309.62 246.18
+ 73.7 diagnosticd
+ 61.4 swcd
+ 36.8 apsd
+ 28.1 diagnosticd
+ 15.1 provjobd1811501399
+ 12.4 amsengagementd
+1065 /System/Library/PrivateFrameworks/MediaAnalysis.framework/Versions/A/mediaanalysisd
+10:14:38
+10:14  up 27 mins, 1 user, load averages: 150.40 272.43 236.95
+ 63.6 diagnosticd
+ 57.2 com.apple.MapKit.SnapshotService
+ 56.7 NewsTag
+ 31.2 backboardd
+ 30.4 apsd
+ 30.0 ReportCrash
+sort: stdout: Broken pipe
+1065 /System/Library/PrivateFrameworks/MediaAnalysis.framework/Versions/A/mediaanalysisd
+10:15:45
+10:15  up 28 mins, 1 user, load averages: 254.43 280.02 242.44
+101.4 diagnosticd
+ 65.9 CourtN
+ 59.2 apsd
+ 48.3 diagnosticd
+ 45.8 xcodebuild
+ 17.1 notifyd
+1065 /System/Library/PrivateFrameworks/MediaAnalysis.framework/Versions/A/mediaanalysisd
+10:16:50
+10:16  up 29 mins, 1 user, load averages: 228.17 266.00 239.85
+ 80.7 diagnosticd
+ 50.2 apsd
+ 31.8 diagnosticd
+ 29.9 provjobd1811501399
+ 28.0 CourtN
+ 14.6 xcodebuild
+1065 /System/Library/PrivateFrameworks/MediaAnalysis.framework/Versions/A/mediaanalysisd
+10:17:56
+10:17  up 30 mins, 1 user, load averages: 193.16 248.88 235.53
+102.1 diagnosticd
+ 44.6 apsd
+ 41.2 diagnosticd
+ 26.8 provjobd1811501399
+  9.2 remindd
+  8.2 dataaccessd
+1065 /System/Library/PrivateFrameworks/MediaAnalysis.framework/Versions/A/mediaanalysisd
+10:19:08
+10:19  up 32 mins, 1 user, load averages: 170.96 230.16 229.46
+ 90.9 diagnosticd
+ 45.3 CourtN
+ 41.3 xcodebuild
+ 40.8 diagnosticd
+ 24.9 apsd
+ 14.8 notifyd
+1065 /System/Library/PrivateFrameworks/MediaAnalysis.framework/Versions/A/mediaanalysisd
+10:20:12
+10:20  up 33 mins, 1 user, load averages: 140.53 210.93 222.36
+ 40.0 diagnosticd
+ 32.8 provjobd1811501399
+ 20.7 apsd
+ 19.3 diagnosticd
+  8.3 backboardd
+  8.0 (diskutil)
+1065 /System/Library/PrivateFrameworks/MediaAnalysis.framework/Versions/A/mediaanalysisd
+10:21:14
+10:21  up 34 mins, 1 user, load averages: 118.81 190.78 213.98
+ 98.2 diagnosticd
+ 49.5 apsd
+ 40.9 diagnosticd
+ 37.4 CourtN
+ 27.0 provjobd1811501399
+ 24.6 xcodebuild
+1065 /System/Library/PrivateFrameworks/MediaAnalysis.framework/Versions/A/mediaanalysisd
+10:22:20
+10:22  up 35 mins, 1 user, load averages: 146.59 186.26 210.65
+ 72.4 diagnosticd
+ 47.2 (managedappdistri)
+ 45.5 diagnosticd
+ 36.4 CourtN
+ 29.7 (mlhostd)
+ 22.3 (diskutil)
+1065 /System/Library/PrivateFrameworks/MediaAnalysis.framework/Versions/A/mediaanalysisd
+10:23:49
+10:23  up 36 mins, 1 user, load averages: 100.24 163.08 199.45
+ 54.6 diskimagesiod
+ 40.8 diagnosticd
+ 37.1 ReportCrash
+ 23.3 apsd
+ 21.6 (diskutil)
+ 20.6 diagnosticd
+1065 /System/Library/PrivateFrameworks/MediaAnalysis.framework/Versions/A/mediaanalysisd
+10:24:54
+10:24  up 37 mins, 1 user, load averages: 129.56 156.78 194.24
+ 53.9 SpringBoard
+ 50.0 diagnosticd
+ 39.8 iconservicesagent
+ 33.3 diagnosticd
+ 19.8 sharingd
+ 19.4 installd
+1065 /System/Library/PrivateFrameworks/MediaAnalysis.framework/Versions/A/mediaanalysisd
+10:26:16
+10:26  up 39 mins, 1 user, load averages: 145.89 156.21 190.75
+ 79.3 diagnosticd
+ 49.2 apsd
+ 38.2 diagnosticd
+ 32.0 provjobd1811501399
+ 22.8 (ps)
+ 19.5 xcodebuild
+1065 /System/Library/PrivateFrameworks/MediaAnalysis.framework/Versions/A/mediaanalysisd
+10:27:32
+10:27  up 40 mins, 1 user, load averages: 195.57 170.66 193.40
+104.4 diagnosticd
+ 56.1 diagnosticd
+ 51.1 apsd
+ 47.5 CourtN
+ 26.7 provjobd1811501399
+ 22.6 xcodebuild
+1065 /System/Library/PrivateFrameworks/MediaAnalysis.framework/Versions/A/mediaanalysisd
+10:28:36
+10:28  up 41 mins, 1 user, load averages: 238.93 186.73 197.68
+ 72.0 diagnosticd
+ 60.9 CourtN
+ 40.9 diagnosticd
+ 31.9 managedappdistributiond
+ 31.7 xcodebuild
+ 19.2 (diskutil)
+1065 /System/Library/PrivateFrameworks/MediaAnalysis.framework/Versions/A/mediaanalysisd
+10:29:39
+10:29  up 42 mins, 1 user, load averages: 225.34 195.61 200.40
+110.5 diagnosticd
+ 59.5 CourtN
+ 52.5 apsd
+ 52.0 diagnosticd
+ 37.3 xcodebuild
+ 15.0 notifyd
+1065 /System/Library/PrivateFrameworks/MediaAnalysis.framework/Versions/A/mediaanalysisd
+10:30:44
+10:30  up 43 mins, 1 user, load averages: 325.58 235.67 215.39
+101.2 diagnosticd
+ 55.6 CourtN
+ 49.1 apsd
+ 45.2 xcodebuild
+ 39.9 (managedappdistri)
+ 36.8 diagnosticd
+1065 /System/Library/PrivateFrameworks/MediaAnalysis.framework/Versions/A/mediaanalysisd
+10:31:54
+10:31  up 44 mins, 1 user, load averages: 302.81 248.92 222.07
+ 87.4 diagnosticd
+ 50.5 CourtN
+ 48.1 apsd
+ 32.1 provjobd1811501399
+ 24.5 xcodebuild
+ 23.8 diagnosticd
+1065 /System/Library/PrivateFrameworks/MediaAnalysis.framework/Versions/A/mediaanalysisd
+10:32:58
+10:32  up 45 mins, 1 user, load averages: 270.65 248.78 223.80
+ 88.2 CourtN
+ 46.4 diagnosticd
+ 44.5 diagnosticd
+ 29.5 provjobd1811501399
+ 14.3 (diskutil)
+ 12.5 apsd
+1065 /System/Library/PrivateFrameworks/MediaAnalysis.framework/Versions/A/mediaanalysisd
+10:34:01
+10:34  up 47 mins, 1 user, load averages: 216.84 238.53 221.88
+ 75.1 diagnosticd
+ 44.0 diagnosticd
+ 33.9 apsd
+ 30.1 (managedappdistri)
+ 27.7 provjobd1811501399
+ 23.5 CourtN
+1065 /System/Library/PrivateFrameworks/MediaAnalysis.framework/Versions/A/mediaanalysisd
+10:35:04
+10:35  up 48 mins, 1 user, load averages: 169.80 223.47 217.63
+107.4 diagnosticd
+ 66.5 CourtN
+ 59.6 xcodebuild
+ 54.0 diagnosticd
+ 19.9 apsd
+ 13.0 notifyd
+1065 /System/Library/PrivateFrameworks/MediaAnalysis.framework/Versions/A/mediaanalysisd
+10:36:07
+10:36  up 49 mins, 1 user, load averages: 119.85 199.46 209.05
+ 62.3 diagnosticd
+ 60.3 CourtN
+ 48.7 ShortcutsTopHitsExtension
+ 30.7 diagnosticd
+ 26.2 apsd
+  9.0 xcodebuild
+1065 /System/Library/PrivateFrameworks/MediaAnalysis.framework/Versions/A/mediaanalysisd
+10:37:09
+10:37  up 50 mins, 1 user, load averages: 79.79 172.27 198.13
+ 64.5 diagnosticd
+ 63.6 CourtN
+ 29.8 diagnosticd
+ 25.8 triald
+ 24.8 trustd
+ 21.6 xcodebuild
+1065 /System/Library/PrivateFrameworks/MediaAnalysis.framework/Versions/A/mediaanalysisd
+10:38:16
+10:38  up 51 mins, 1 user, load averages: 66.62 151.91 188.68
+101.4 diagnosticd
+ 67.9 apsd
+ 63.5 xcodebuild
+ 49.2 diagnosticd
+  4.9 trustd
+  4.2 provjobd1811501399
+1065 /System/Library/PrivateFrameworks/MediaAnalysis.framework/Versions/A/mediaanalysisd
+10:39:19
+10:39  up 52 mins, 1 user, load averages: 128.65 152.12 185.96
+ 72.9 diagnosticd
+ 52.6 CourtN
+ 48.2 diagnosticd
+ 37.3 (managedappdistri)
+ 26.2 xcodebuild
+ 14.8 notifyd
+1065 /System/Library/PrivateFrameworks/MediaAnalysis.framework/Versions/A/mediaanalysisd
+10:40:22
+10:40  up 53 mins, 1 user, load averages: 113.11 144.28 180.77
+ 64.7 CourtN
+ 54.6 spindump
+ 45.9 diagnosticd
+ 45.9 backboardd
+ 27.6 SimMetalHost
+ 23.3 apsd
+1065 /System/Library/PrivateFrameworks/MediaAnalysis.framework/Versions/A/mediaanalysisd
+10:41:25
+10:41  up 54 mins, 1 user, load averages: 79.05 128.41 172.14
+ 83.5 diagnosticd
+ 64.5 CourtN
+ 42.9 xcodebuild
+ 42.0 diagnosticd
+ 21.7 apsd
+ 15.8 notifyd
+1065 /System/Library/PrivateFrameworks/MediaAnalysis.framework/Versions/A/mediaanalysisd
+82516 /Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFrameworks/MediaAnalysis.framework/mediaanalysisd
+10:42:28
+10:42  up 55 mins, 1 user, load averages: 92.19 121.59 166.50
+105.6 diagnosticd
+ 64.8 apsd
+ 64.6 CourtN
+ 38.6 diagnosticd
+ 37.8 xcodebuild
+ 11.9 notifyd
+1065 /System/Library/PrivateFrameworks/MediaAnalysis.framework/Versions/A/mediaanalysisd
+82516 /Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFrameworks/MediaAnalysis.framework/mediaanalysisd
+10:43:31
+10:43  up 56 mins, 1 user, load averages: 151.32 131.70 166.90
+ 86.9 diagnosticd
+ 54.4 CourtN
+ 41.5 diagnosticd
+ 38.6 xcodebuild
+ 24.0 apsd
+ 18.5 notifyd
+1065 /System/Library/PrivateFrameworks/MediaAnalysis.framework/Versions/A/mediaanalysisd
+82516 /Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFrameworks/MediaAnalysis.framework/mediaanalysisd
+10:44:34
+10:44  up 57 mins, 1 user, load averages: 93.28 118.40 159.31
+ 91.8 diagnosticd
+ 45.9 CourtN
+ 44.5 apsd
+ 31.6 diagnosticd
+ 24.3 xcodebuild
+ 11.9 notifyd
+1065 /System/Library/PrivateFrameworks/MediaAnalysis.framework/Versions/A/mediaanalysisd
+82516 /Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFrameworks/MediaAnalysis.framework/mediaanalysisd
+10:45:37
+10:45  up 58 mins, 1 user, load averages: 119.26 122.72 158.22
+ 73.3 mds_stores
+ 45.3 diagnosticd
+ 24.0 apsd
+ 23.6 pairedsyncd
+ 21.4 diagnosticd
+ 10.7 git-remote-https
+1065 /System/Library/PrivateFrameworks/MediaAnalysis.framework/Versions/A/mediaanalysisd
+82516 /Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFrameworks/MediaAnalysis.framework/mediaanalysisd

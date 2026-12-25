@@ -1,0 +1,37 @@
+testBracketAndScore #1: 406초
+Test Case '-[CourtNUITests.CourtNUITests testBracketAndScore]' started.
+/Users/runner/work/CourtN/CourtN/CourtNUITests/CourtNUITests.swift:147: error: -[CourtNUITests.CourtNUITests testBracketAndScore] : Failed to get matching snapshots: Timed out while evaluating UI query.
+Test Case '-[CourtNUITests.CourtNUITests testBracketAndScore]' failed (138.744 seconds).
+** TEST EXECUTE FAILED **
+  60초  Wait for com.hanwool.courtn to idle
+  49초  Checking existence of `"대진표" Button`
+  17초  Launch com.hanwool.courtn
+  8초  Setting up automation session
+  3초  Tear Down
+testBracketAndScore #2: 1236초
+Test Case '-[CourtNUITests.CourtNUITests testBracketAndScore]' started.
+Test Case '-[CourtNUITests.CourtNUITests testBracketAndScore]' passed (1086.480 seconds).
+** TEST EXECUTE SUCCEEDED **
+  57초  Wait for com.hanwool.courtn to idle
+  50초  Setting up automation session
+  16초  Wait for com.hanwool.courtn to idle
+  16초  Launch com.hanwool.courtn
+  5초  Find the "seat.1.이도윤" Button
+testShareImage #1: 123초
+Test Case '-[CourtNUITests.CourtNUITests testShareImage]' started.
+Test Case '-[CourtNUITests.CourtNUITests testShareImage]' passed (75.268 seconds).
+** TEST EXECUTE SUCCEEDED **
+  15초  Wait for com.hanwool.courtn to idle
+  11초  Launch com.hanwool.courtn
+  6초  Wait for com.hanwool.courtn to idle
+  6초  Setting up automation session
+  4초  Wait for com.hanwool.courtn to idle
+testSettlement #1: 885초
+Test Case '-[CourtNUITests.CourtNUITests testSettlement]' started.
+Test Case '-[CourtNUITests.CourtNUITests testSettlement]' passed (841.436 seconds).
+** TEST EXECUTE SUCCEEDED **
+  22초  Wait for com.hanwool.courtn to idle
+  14초  Find the "account.bank" TextField
+  9초  Find the "settle.guest.2000" Any
+  8초  Wait for com.hanwool.courtn to idle
+  8초  Setting up automation session

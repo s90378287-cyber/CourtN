@@ -1,0 +1,51 @@
+Command line invocation:
+    /Applications/Xcode_26.6.app/Contents/Developer/usr/bin/xcodebuild test-without-building -project CourtN.xcodeproj -scheme CourtNCI -destination id=CDAFAD62-9CA9-4E8B-ADA6-D281F7D0C3B2 -derivedDataPath /Users/runner/work/_temp/dd "-only-testing:CourtNUITests/CourtNUITests/testBracketAndScore" -resultBundlePath /Users/runner/work/_temp/testBracketAndScore-1.xcresult -collect-test-diagnostics never CODE_SIGNING_ALLOWED=NO
+
+Build settings from command line:
+    CODE_SIGNING_ALLOWED = NO
+
+Writing result bundle at path:
+	/Users/runner/work/_temp/testBracketAndScore-1.xcresult
+
+2026-12-25 10:03:15.288342+0000 CourtNUITests-Runner[12903:44588] [Default] Running tests...
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'Selected tests' started at 2026-12-25 10:03:55.970.
+Test Suite 'CourtNUITests.xctest' started at 2026-12-25 10:03:55.972.
+Test Suite 'CourtNUITests' started at 2026-12-25 10:03:55.973.
+Test Case '-[CourtNUITests.CourtNUITests testBracketAndScore]' started.
+    t =     0.00s Start Test at 2026-12-25 10:03:55.976
+    t =     0.14s Set Up
+    t =     0.19s Open com.hanwool.courtn
+    t =     0.19s     Launch com.hanwool.courtn
+2026-12-25 10:04:04.211 xcodebuild[7695:31333] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2026-12-25 10:04:04.211 xcodebuild[7695:31333] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =    17.19s         Setting up automation session
+    t =    24.70s         Wait for com.hanwool.courtn to idle
+    t =    84.75s             App event loop idle notification not received, will attempt to continue.
+    t =    85.77s Waiting 60.0s for "대진표" Button to exist
+    t =    86.81s     Checking `Expect predicate `existsNoRetry == 1` for object "대진표" Button`
+    t =    86.82s         Checking existence of `"대진표" Button`
+/Users/runner/work/CourtN/CourtN/CourtNUITests/CourtNUITests.swift:147: error: -[CourtNUITests.CourtNUITests testBracketAndScore] : Failed to get matching snapshots: Timed out while evaluating UI query.
+    t =   135.90s         Capturing element debug description
+    t =   135.92s Tear Down
+    t =   138.47s     Added attachment named 'zz-fail-CourtNUITeststestBracketAndScore'
+Test Case '-[CourtNUITests.CourtNUITests testBracketAndScore]' failed (138.744 seconds).
+Test Suite 'CourtNUITests' failed at 2026-12-25 10:06:14.735.
+	 Executed 1 test, with 1 failure (0 unexpected) in 138.744 (138.762) seconds
+Test Suite 'CourtNUITests.xctest' failed at 2026-12-25 10:06:14.744.
+	 Executed 1 test, with 1 failure (0 unexpected) in 138.744 (138.773) seconds
+Test Suite 'Selected tests' failed at 2026-12-25 10:06:14.750.
+	 Executed 1 test, with 1 failure (0 unexpected) in 138.744 (138.781) seconds
+2026-12-25 10:06:22.234 xcodebuild[7695:31333] [MT] IDETestOperationsObserverDebug: 234.554 elapsed -- Testing started completed.
+2026-12-25 10:06:22.234 xcodebuild[7695:31333] [MT] IDETestOperationsObserverDebug: 0.001 sec, +0.001 sec -- start
+2026-12-25 10:06:22.234 xcodebuild[7695:31333] [MT] IDETestOperationsObserverDebug: 234.554 sec, +234.554 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/_temp/testBracketAndScore-1.xcresult
+
+Failing tests:
+	CourtNUITests.testBracketAndScore()
+
+** TEST EXECUTE FAILED **
+
+Testing started
