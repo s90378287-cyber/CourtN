@@ -83,6 +83,13 @@ final class CourtNUITests: XCTestCase {
         XCTAssertTrue(element("player.김하늘.guest").isSelected)
         XCTAssertTrue(element("player.김하늘.attendance").label.contains("지각 50%"))
         XCTAssertTrue(element("player.김하늘.pair").label.contains("이서연"))
+        for chip in ["gender", "attendance", "pair"] {
+            XCTAssertTrue(element("player.김하늘.\(chip)").isSelected, "\(chip) 칩이 선택으로 읽히지 않아요")
+        }
+        XCTAssertFalse(element("player.김하늘.skill").isSelected)
+        XCTAssertFalse(element("player.박지훈.guest").isSelected)
+        let pairFrame = element("player.김하늘.pair").frame, guestFrame = element("player.김하늘.guest").frame
+        XCTAssertTrue(guestFrame.minX >= pairFrame.maxX || guestFrame.minY >= pairFrame.maxY, "게스트 칩이 맨 끝이 아니에요")
         shot("02c-player-list")
 
         // 목록에서 선수를 누르면 같은 시트로 고친다

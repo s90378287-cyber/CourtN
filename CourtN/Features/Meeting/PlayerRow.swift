@@ -28,14 +28,13 @@ struct PlayerRow: View {
                 .buttonStyle(.plain)
                 .accessibilityLabel("\(player.name) 빼기")
             }
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 6) {
-                    genderChip
-                    if store.meeting.bracketOptions.usesSkill { skillMenu }
-                    guestChip
-                    attendanceMenu
-                    pairMenu
-                }
+            // 옆으로 밀어야 보이는 칩이 없게, 다 안 들어가면 다음 줄로 넘긴다
+            CNFlow {
+                genderChip
+                if store.meeting.bracketOptions.usesSkill { skillMenu }
+                attendanceMenu
+                pairMenu
+                guestChip
             }
         }
     }
@@ -49,9 +48,10 @@ struct PlayerRow: View {
     private var genderChip: some View {
         Button { change { $0.gender = $0.gender.next } } label: {
             CNChip(text: player.gender == .unknown ? "성별" : player.gender.label, isOn: player.gender != .unknown,
-                   color: player.gender == .female ? CNColor.female : CNColor.male)
+                   color: player.gender == .female ? CNColor.female : CNColor.male, isEmpty: player.gender == .unknown)
         }
         .buttonStyle(.plain)
+        .cnSelected(player.gender != .unknown)
         .accessibilityLabel("성별 \(player.gender.label)")
         .accessibilityIdentifier("player.\(player.name).gender")
     }
@@ -68,18 +68,20 @@ struct PlayerRow: View {
             Divider()
             Button("미정") { change { $0.skill = nil } }
         } label: {
-            CNChip(text: player.skill == nil ? "실력" : Skill.label(player.skill), isOn: player.skill != nil)
+            CNChip(text: player.skill == nil ? "실력" : Skill.label(player.skill), isOn: player.skill != nil,
+                   kind: .menu, isEmpty: player.skill == nil)
         }
+        .cnSelected(player.skill != nil)
         .accessibilityLabel("실력 \(Skill.label(player.skill))")
         .accessibilityIdentifier("player.\(player.name).skill")
     }
 
     private var guestChip: some View {
         Button { change { $0.isGuest.toggle() } } label: {
-            CNChip(text: "게스트", isOn: player.isGuest, color: CNColor.warning)
+            CNChip(text: "게스트", isOn: player.isGuest, color: CNColor.warning, kind: .checkbox)
         }
         .buttonStyle(.plain)
-        .accessibilityAddTraits(player.isGuest ? .isSelected : [])
+        .cnSelected(player.isGuest)
         .accessibilityIdentifier("player.\(player.name).guest")
     }
 
@@ -94,8 +96,9 @@ struct PlayerRow: View {
                 }
             }
         } label: {
-            CNChip(text: player.attendance.label, isOn: player.attendance.isPartial, color: CNColor.warning)
+            CNChip(text: player.attendance.label, isOn: player.attendance.isPartial, color: CNColor.warning, kind: .menu)
         }
+        .cnSelected(player.attendance.isPartial)
         .accessibilityLabel("참석 \(player.attendance.label)")
         .accessibilityIdentifier("player.\(player.name).attendance")
     }
@@ -111,8 +114,9 @@ struct PlayerRow: View {
                 Button(other.name) { store.setPair(player.id, with: other.id) }
             }
         } label: {
-            CNChip(text: partner?.name ?? "페어", icon: "link", isOn: partner != nil)
+            CNChip(text: partner?.name ?? "페어", icon: "link", isOn: partner != nil, kind: .menu, isEmpty: partner == nil)
         }
+        .cnSelected(partner != nil)
         .accessibilityLabel(partner.map { "고정 페어 \($0.name)" } ?? "고정 페어 없음")
         .accessibilityIdentifier("player.\(player.name).pair")
     }
