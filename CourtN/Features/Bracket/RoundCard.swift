@@ -32,6 +32,7 @@ struct RoundCard: View {
                     CNChip(text: match.hasScore ? "\(match.scoreA!) : \(match.scoreB!)" : "점수 입력", icon: "pencil", isOn: match.hasScore)
                 }
                 .buttonStyle(.plain)
+                .cnSelected(match.hasScore)
                 .accessibilityIdentifier("score.\(round.number).\(match.court)")
             }
             HStack(spacing: CNSpace.s) {

@@ -70,8 +70,9 @@ struct BracketView: View {
                         Button("\(minutes)분") { store.meeting.bracketOptions.minutesPerGame = minutes }
                     }
                 } label: {
-                    CNChip(text: "\(store.meeting.bracketOptions.minutesPerGame)분", icon: "clock", isOn: true)
+                    CNChip(text: "\(store.meeting.bracketOptions.minutesPerGame)분", icon: "clock", isOn: true, kind: .menu)
                 }
+                .cnSelected(true)
                 .accessibilityIdentifier("bracket.minutes")
             }
             CNRow(title: "라운드") {

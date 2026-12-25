@@ -172,6 +172,7 @@ private struct RulesCard: View {
                         CNChip(text: amount == 0 ? "없음" : "+\(Formats.number(amount))", isOn: store.meeting.settlement.guestSurcharge == amount)
                     }
                     .buttonStyle(.plain)
+                    .cnSelected(store.meeting.settlement.guestSurcharge == amount)
                     .accessibilityIdentifier("settle.guest.\(amount)")
                 }
             }
