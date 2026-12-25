@@ -94,12 +94,15 @@ struct CNChip: View {
             }
         }
         .contentShape(Rectangle())
+        // 아이콘 · 빈틈을 짚어도 칩으로 알아듣게 전체를 요소 하나로 묶는다
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(text)
     }
 
     private var shape: RoundedRectangle { RoundedRectangle(cornerRadius: CNRadius.chip) }
 
     private func symbol(_ name: String, _ font: Font) -> some View {
-        Image(systemName: name).font(font).accessibilityHidden(true)
+        Image(systemName: name).font(font)
     }
 }
 
