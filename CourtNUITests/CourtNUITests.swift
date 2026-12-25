@@ -37,25 +37,85 @@ final class CourtNUITests: XCTestCase {
     // 느린 CI 에서도 시간 안에 끝나고 어디서 막혔는지 바로 보이게, 화면마다 따로 도는 테스트로 나눈다.
     // 테스트 이름을 바꾸거나 더하면 .github/workflows/ios-build.yml 의 tests 목록도 고친다.
 
-    // MARK: - 오늘 모임: 정보 입력 → 명단 붙여넣기 → 칩 · NTRP
+    // MARK: - 선수 추가: 이름만 적고 나머지는 눌러서 → 이어서 추가 → 고치기
+
+    func testAddPlayersByTouch() throws {
+        launch(sandbox: "touch")
+        let add = element("roster.add")
+        XCTAssertTrue(add.waitForExistence(timeout: 60))
+        XCTAssertTrue(isComfortablyVisible(add), "빈 화면에서 선수 추가 버튼이 바로 보여야 해요")
+        XCTAssertFalse(element("roster.text").exists, "붙여넣기 칸은 기본 화면에 없어야 해요")
+        shot("01-empty")
+
+        // 한 명: 이름 + 성별 → 저장 및 계속 추가
+        add.tap()
+        let name = element("edit.name")
+        type("김한울", into: name)
+        segment("여").tap()
+        shot("02-add-player")
+        element("edit.saveNext").tap()
+        XCTAssertTrue(waitForLabel(element("edit.added"), containing: "김한울"), "이어서 추가되지 않았어요")
+
+        // 두 명째: 이름 + 엔터
+        type("장재순", into: name)
+        name.typeText("\n")
+        XCTAssertTrue(waitForLabel(element("edit.added"), containing: "장재순"), "엔터로 추가되지 않았어요")
+
+        // 세 명째: 나머지 옵션도 모두 눌러서 고르고 저장
+        type("박아름", into: name)
+        drag(from: 0.4, to: 0.3)  // 화면을 밀면 키보드가 내려간다
+        XCTAssertTrue(wait { !self.app.keyboards.firstMatch.exists }, "키보드가 내려가지 않아요")
+        XCTAssertFalse(segment("여").isSelected, "앞 선수의 성별이 남아 있어요")
+        segment("남").tap()
+        app.switches["edit.guest"].firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.93, dy: 0.5)).tap()
+        segment("지각").tap()
+        scrolled("edit.pair").tap()
+        let partner = app.buttons["김한울"].firstMatch
+        XCTAssertTrue(partner.waitForExistence(timeout: 15), "페어 목록이 안 열렸어요")
+        partner.tap()
+        XCTAssertTrue(wait { self.segment("지각").isSelected })
+        shot("02b-add-options")
+        element("edit.save").tap()
+
+        XCTAssertTrue(waitForLabel(element("roster.count"), containing: "3명"))
+        XCTAssertTrue(element("player.김한울.gender").label.contains("여"))
+        XCTAssertTrue(element("player.박아름.gender").label.contains("남"))
+        XCTAssertTrue(element("player.박아름.guest").isSelected)
+        XCTAssertTrue(element("player.박아름.attendance").label.contains("지각 50%"))
+        XCTAssertTrue(element("player.박아름.pair").label.contains("김한울"))
+        shot("02c-player-list")
+
+        // 목록에서 선수를 누르면 같은 시트로 고친다
+        scrolled("player.장재순").tap()
+        XCTAssertTrue(app.navigationBars["선수 고치기"].waitForExistence(timeout: 15), "고치기 시트가 안 열렸어요")
+        XCTAssertFalse(element("edit.saveNext").exists)
+        segment("남").tap()
+        shot("02d-edit-player")
+        element("edit.save").tap()
+        XCTAssertTrue(waitForLabel(element("player.장재순.gender"), containing: "남"), "고친 성별이 반영되지 않았어요")
+
+        // 게스트는 목록에서 한 번에
+        let guest = scrolled("player.장재순.guest")
+        guest.tap()
+        XCTAssertTrue(wait { guest.isSelected })
+    }
+
+    // MARK: - 모임 정보 입력 → 카톡 복붙 시트 → 칩 · NTRP
 
     func testMeetingAndRoster() throws {
         launch(sandbox: "meeting", roster: Self.roster)
-        let name = element("meeting.name")
-        XCTAssertTrue(name.waitForExistence(timeout: 60))
-        shot("01-paste-roster", scrollTo: element("roster.parse"))
-        scrollUp(to: name)
-        type("루키즈", into: name)
-        type("올림픽공원", into: element("meeting.court"))
+        XCTAssertTrue(element("meeting.name").waitForExistence(timeout: 60))
+        type("루키즈", into: scrolled("meeting.name"))
+        dismissKeyboard()
+        type("올림픽공원", into: scrolled("meeting.court"))
         dismissKeyboard()  // 키보드가 아래 칸을 가리지 않게
         type("80000", into: scrolled("meeting.courtFee"))
         dismissKeyboard()
         type("16000", into: scrolled("meeting.ballFee"))
         dismissKeyboard()
-        scrolled("roster.parse").tap()
-        XCTAssertTrue(waitForLabel(element("roster.count"), containing: "9명"))
+        importRoster(shots: true)
         XCTAssertTrue(scrolled("player.박아름.guest").isSelected, "게스트로 읽어야 해요")
-        shot("02-player-cards")
+        shot("03-player-cards")
 
         // 칩 한 번으로 성별 바꾸기
         let gender = element("player.박아름.gender")
@@ -67,10 +127,9 @@ final class CourtNUITests: XCTestCase {
 
         // NTRP 가이드 → 끄면 실력 칩이 사라지고, 켜면 입력해 둔 값이 그대로 돌아온다
         XCTAssertTrue(element("player.박아름.skill").exists)
-        scrollUp(to: element("skill.guide"))
-        element("skill.guide").tap()
+        scrolled("skill.guide").tap()  // 모임 정보는 선수 목록 아래에 있다
         XCTAssertTrue(element("guide.close").waitForExistence(timeout: 15), "NTRP 가이드가 안 열렸어요")
-        shot("02b-ntrp-guide")
+        shot("03c-ntrp-guide")
         element("guide.close").tap()
         XCTAssertTrue(wait { !self.element("guide.close").exists })
         let toggle = app.switches["skill.toggle"].firstMatch
@@ -88,7 +147,7 @@ final class CourtNUITests: XCTestCase {
         XCTAssertTrue(app.tabBars.buttons["대진표"].waitForExistence(timeout: 60))
         app.tabBars.buttons["대진표"].tap()
         scrolled("bracket.mode.mixed").tap()
-        shot("03-bracket-options")
+        shot("03b-bracket-options")
         scrolled("bracket.mode.balanced").tap()
         scrolled("bracket.generate").tap()
         XCTAssertTrue(scrolled("score.1.1").waitForExistence(timeout: 60), "대진표가 안 만들어졌어요")
@@ -190,9 +249,11 @@ final class CourtNUITests: XCTestCase {
         launch(sandbox: "archive")
         XCTAssertTrue(element("meeting.name").waitForExistence(timeout: 60))
         shot("12-empty")
-        type("한울, 아름, 지원, 재순", into: scrolled("roster.text"))
+        element("roster.paste").tap()
+        type("한울, 아름, 지원, 재순", into: element("roster.text"))
         dismissKeyboard()
-        scrolled("roster.parse").tap()
+        element("roster.parse").tap()  // 확인할 줄이 없으면 시트가 저절로 닫힌다
+        XCTAssertTrue(wait { !self.element("roster.text").exists }, "복붙 시트가 안 닫혔어요")
         XCTAssertTrue(waitForLabel(element("roster.count"), containing: "4명"))
 
         scrolled("roster.save").tap()
@@ -210,7 +271,7 @@ final class CourtNUITests: XCTestCase {
         start.tap()
         XCTAssertTrue(wait { !self.element("roster.count").exists && self.element("meeting.name").exists }, "새 모임이 비어 있지 않아요")
 
-        element("meeting.archive").tap()
+        element("roster.load").tap()  // 선수 추가 아래 '저장된 명단'도 같은 보관함을 연다
         XCTAssertTrue(element("archive.roster.럽포").waitForExistence(timeout: 15))
         element("archive.roster.럽포").tap()
         XCTAssertTrue(waitForLabel(scrolled("roster.count"), containing: "4명"), "명단을 불러오지 못했어요")
@@ -222,8 +283,7 @@ final class CourtNUITests: XCTestCase {
         app.launchEnvironment["UITEST_DARK"] = "1"
         launch(sandbox: "dark", roster: Self.roster)
         XCTAssertTrue(element("meeting.name").waitForExistence(timeout: 60))
-        scrolled("roster.parse").tap()
-        XCTAssertTrue(waitForLabel(element("roster.count"), containing: "9명"))
+        importRoster()
         shot("14-dark-meeting")
         XCTAssertLessThan(screenBrightness(), 0.35, "다크 모드인데 화면이 밝아요")
         app.tabBars.buttons["대진표"].tap()
@@ -234,6 +294,23 @@ final class CourtNUITests: XCTestCase {
     }
 
     // MARK: - 도구
+
+    /// '카톡 복붙' 시트를 열어 UITEST_ROSTER 명단을 넣고 닫는다
+    private func importRoster(shots: Bool = false) {
+        scrollUp(to: element("roster.paste"))
+        element("roster.paste").tap()
+        XCTAssertTrue(element("roster.parse").waitForExistence(timeout: 15), "카톡 복붙 시트가 안 열렸어요")
+        if shots { shot("01b-paste-sheet") }
+        element("roster.parse").tap()
+        XCTAssertTrue(waitForLabel(element("paste.result"), containing: "9명"))
+        if shots { shot("01c-paste-result") }
+        element("paste.close").tap()
+        XCTAssertTrue(wait { !self.element("roster.parse").exists }, "카톡 복붙 시트가 안 닫혔어요")
+        XCTAssertTrue(waitForLabel(element("roster.count"), containing: "9명"))
+    }
+
+    /// 선수 시트의 성별 · 참여 시간 조각
+    private func segment(_ label: String) -> XCUIElement { app.segmentedControls.buttons[label].firstMatch }
 
     /// 화면 전체의 평균 밝기 (0 = 검정, 1 = 흰색). 다크 모드가 정말 적용됐는지 캡처로 확인한다.
     private func screenBrightness() -> Double {

@@ -1,9 +1,9 @@
 import SwiftUI
 
-/// 카톡 명단을 붙여 넣는 칸
-struct RosterPasteCard: View {
+/// 카톡 명단을 한 번에 넣는 보조 시트
+struct RosterPasteSheet: View {
     @Environment(CourtStore.self) private var store
-    let openArchive: () -> Void
+    @Environment(\.dismiss) private var dismiss
 
     @State private var text = LaunchOptions.rosterText
     @State private var result: ParsedRoster?
@@ -11,9 +11,25 @@ struct RosterPasteCard: View {
     @FocusState private var isFocused: Bool
 
     var body: some View {
+        NavigationStack {
+            ScrollView { card.padding(CNSpace.l) }
+                .cnScreen()
+                .navigationTitle("카톡 명단 붙여넣기")
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) { Button("닫기") { dismiss() }.accessibilityIdentifier("paste.close") }
+                }
+        }
+        .presentationDetents([.large])
+        .storeAlert()
+        .onAppear { store.isSheetOpen = true }
+        .onDisappear { store.isSheetOpen = false }
+    }
+
+    private var card: some View {
         CNCard {
             HStack {
-                Text("카톡 명단 붙여넣기").font(.headline).foregroundStyle(CNColor.text)
+                Text("단톡방 명단을 그대로 넣어 주세요").font(.subheadline).foregroundStyle(CNColor.subtext)
                 Spacer()
                 PasteButton(payloadType: String.self) { strings in
                     let pasted = strings.joined(separator: "\n")
@@ -45,18 +61,13 @@ struct RosterPasteCard: View {
                         .accessibilityHidden(true)
                 }
             }
-            .frame(height: 150)
+            .frame(height: 220)
             .background(CNColor.field, in: RoundedRectangle(cornerRadius: CNRadius.field))
 
-            HStack(spacing: CNSpace.s) {
-                Button(action: openArchive) { Label("저장된 명단", systemImage: "archivebox") }
-                    .buttonStyle(CNSecondaryButtonStyle())
-                    .accessibilityIdentifier("roster.load")
-                Button("선수로 바꾸기", action: parse)
-                    .buttonStyle(CNPrimaryButtonStyle())
-                    .disabled(text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-                    .accessibilityIdentifier("roster.parse")
-            }
+            Button("선수로 바꾸기", action: parse)
+                .buttonStyle(CNPrimaryButtonStyle())
+                .disabled(text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                .accessibilityIdentifier("roster.parse")
             if let result { feedback(result) }
         }
         .confirmationDialog("이미 선수 \(store.meeting.players.count)명이 있어요", isPresented: Binding(
@@ -84,9 +95,13 @@ struct RosterPasteCard: View {
 
     private func apply(_ roster: ParsedRoster, _ change: CourtStore.RosterChange) {
         guard store.apply(roster.players, change) else { return }
-        result = roster
         text = ""
-        store.showToast("선수 \(roster.players.count)명을 읽었어요")
+        if roster.excludedNames.isEmpty, roster.mergedNames.isEmpty, roster.ignoredLines.isEmpty {
+            store.showToast("선수 \(roster.players.count)명을 읽었어요")
+            dismiss()
+        } else {
+            result = roster  // 빠진 사람이 없는지 보고 닫게 한다
+        }
     }
 
     /// 읽지 못한 줄을 숨기지 않고 보여 준다 (빠진 사람이 없는지 확인하도록)
@@ -94,6 +109,11 @@ struct RosterPasteCard: View {
         VStack(alignment: .leading, spacing: CNSpace.xs) {
             if roster.players.isEmpty {
                 Text("이름을 찾지 못했어요. 한 줄에 한 명씩, 또는 쉼표로 나눠 적어 주세요.").foregroundStyle(CNColor.warning)
+            } else {
+                Text("선수 \(roster.players.count)명을 읽었어요. 빠진 사람이 없는지 확인해 주세요.")
+                    .fontWeight(.semibold)
+                    .foregroundStyle(CNColor.text)
+                    .accessibilityIdentifier("paste.result")
             }
             if !roster.excludedNames.isEmpty {
                 Text("불참 · 대기라서 뺐어요: \(roster.excludedNames.joined(separator: ", "))")

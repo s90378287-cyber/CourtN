@@ -21,7 +21,7 @@ struct RootTabView: View {
                 .tag(AppTab.settlement)
         }
         .overlay(alignment: .bottom) { ToastView() }
-        // 보관함 시트가 떠 있을 때는 시트가 대신 띄운다 (한 화면에서만 알림을 띄울 수 있다)
-        .storeAlert(isActive: !store.isArchiveOpen)
+        // 보관함 · 선수 추가 · 복붙 시트가 떠 있을 때는 시트가 대신 띄운다 (한 화면에서만 알림을 띄울 수 있다)
+        .storeAlert(isActive: !store.isSheetOpen)
     }
 }
