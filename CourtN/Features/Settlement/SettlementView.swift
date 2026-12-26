@@ -1,7 +1,7 @@
 import SwiftUI
 import UIKit
 
-/// 탭 3: 정산 — 차등 N빵 + 입금 체크 + 공지 고치기 · 복사
+/// 탭 3: 정산 — N빵 + 입금 체크 + 공지 고치기 · 복사
 struct SettlementView: View {
     @Environment(CourtStore.self) private var store
     let openMeeting: () -> Void
@@ -20,19 +20,18 @@ struct SettlementView: View {
                     .padding(CNSpace.l)
                 } else {
                     let result = store.meeting.settlementResult
-                    VStack(spacing: CNSpace.l) {
+                    VStack(spacing: CNSpace.m) {
                         TotalCard(result: result, unpaid: store.meeting.unpaidShares.count)
                         costCard
                         if !store.meeting.personalExpenses.isEmpty { expenseCard }
-                        RulesCard()
+                        RulesCard(result: result)
                         noticeCard
                         PaymentCard(result: result)
                     }
                     .padding(CNSpace.l)
                 }
             }
-            .cnScreen()
-            .navigationTitle("정산")
+            .cnTabScreen("정산")
             .sheet(isPresented: $showsAccount) { AccountSheet(account: store.account) }
             .sheet(item: $expenseDraft) { ExpenseSheet(draft: $0) }
             .sheet(isPresented: $editsNotice) { NoticeEditSheet(text: noticeText) }
@@ -48,7 +47,7 @@ struct SettlementView: View {
             // 개인 지출이 있으면 아래에 카드가 따로 나오고, 추가 버튼도 그리로 옮겨 간다
             if store.meeting.personalExpenses.isEmpty {
                 addExpenseButton("개인 지출 추가")
-                Text("선수가 먼저 산 캔볼이나 물값은 그 사람 몫에서 빼 줘요.").font(.caption).foregroundStyle(CNColor.subtext)
+                Text("선수가 먼저 산 캔볼이나 물값은 그 사람 몫에서 빼 줘요.").font(CNFont.semi(12, .caption)).foregroundStyle(CNColor.subtext)
             }
         }
     }
@@ -66,10 +65,10 @@ struct SettlementView: View {
                 HStack(spacing: CNSpace.s) {
                     Button { expenseDraft = ExpenseDraft(expense) } label: {
                         HStack {
-                            Text(name).font(.body.weight(.semibold)).foregroundStyle(CNColor.text)
-                            Text(expense.label).font(.subheadline).foregroundStyle(CNColor.subtext).lineLimit(1)
+                            Text(name).font(CNFont.semi(15, .body)).foregroundStyle(CNColor.text)
+                            Text(expense.label).font(CNFont.semi(14, .subheadline)).foregroundStyle(CNColor.subtext).lineLimit(1)
                             Spacer()
-                            Text(Formats.won(expense.amount)).font(.body.weight(.semibold).monospacedDigit()).foregroundStyle(CNColor.text)
+                            Text(Formats.won(expense.amount)).font(CNFont.semi(15, .body).monospacedDigit()).foregroundStyle(CNColor.text)
                         }
                         .frame(minHeight: 44)
                         .contentShape(Rectangle())
@@ -79,18 +78,32 @@ struct SettlementView: View {
                     .accessibilityHint("누르면 고칠 수 있어요")
                     .accessibilityIdentifier("expense.\(name).\(expense.label)")
                     Button { store.meeting.personalExpenses.removeAll { $0.id == expense.id } } label: {
-                        Image(systemName: "xmark").font(.footnote).foregroundStyle(CNColor.subtext).frame(width: 44, height: 44).contentShape(Rectangle())
+                        Image(systemName: "xmark").font(CNFont.semi(13, .footnote)).foregroundStyle(CNColor.subtext).frame(width: 44, height: 44).contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel("\(name) \(expense.label) 지우기")
                     .accessibilityIdentifier("expense.\(name).\(expense.label).delete")
                 }
             }
+            let result = store.meeting.settlementResult
+            Text("개인 지출 \(Formats.won(result.deducted))까지 더한 총액에서 나눠요. 걷을 비용은 \(Formats.won(result.total - result.deducted))이에요.")
+                .font(CNFont.semi(12, .caption))
+                .foregroundStyle(CNColor.subtext)
             addExpenseButton("추가")
         }
     }
 
     private var noticeText: String { SettlementNotice.text(meeting: store.meeting, account: store.account) }
+
+    /// 공지 미리보기에서 1인 금액 줄만 눈에 띄게
+    private func highlighted(_ notice: String) -> Text {
+        let lines = notice.components(separatedBy: "\n")
+        return lines.enumerated().reduce(Text(verbatim: "")) { result, line in
+            let text = Text(verbatim: line.element + (line.offset < lines.count - 1 ? "\n" : ""))
+            guard line.element.hasPrefix("💰") else { return result + text }
+            return result + text.font(CNFont.extra(14, .callout)).foregroundStyle(CNColor.teal)
+        }
+    }
 
     private var noticeCard: some View {
         let text = noticeText
@@ -98,12 +111,12 @@ struct SettlementView: View {
         let hasCost = store.meeting.settlementResult.total > 0
         return CNCard {
             HStack {
-                Text("정산 공지").font(.headline).foregroundStyle(CNColor.text)
+                Text("정산 공지").font(CNFont.extra(15, .headline)).foregroundStyle(CNColor.text)
                 Spacer()
                 Button { editsNotice = true } label: {
                     Label("문구 수정", systemImage: "pencil")
-                        .font(.footnote.weight(.semibold))
-                        .foregroundStyle(CNColor.accent)
+                        .font(CNFont.semi(13, .footnote))
+                        .foregroundStyle(CNColor.teal)
                         .frame(minHeight: 32)
                         .contentShape(Rectangle())
                 }
@@ -117,15 +130,15 @@ struct SettlementView: View {
                     Spacer()
                     Text(store.account.isComplete ? "고치기" : "넣기").fontWeight(.semibold)
                 }
-                .font(.subheadline)
-                .foregroundStyle(CNColor.accent)
+                .font(CNFont.semi(14, .subheadline))
+                .foregroundStyle(CNColor.teal)
                 .frame(minHeight: 40)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .accessibilityIdentifier("settle.account")
-            Text(text)
-                .font(.callout)
+            highlighted(text)
+                .font(CNFont.semi(14, .callout))
                 .foregroundStyle(CNColor.text)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(CNSpace.m)
@@ -136,7 +149,7 @@ struct SettlementView: View {
                 .accessibilityIdentifier("settle.notice")
             if isEdited {
                 Text("직접 고친 문구예요. 비용이나 계좌를 바꿨다면 '문구 수정'에서 '원래대로'를 눌러 새로 만들 수 있어요.")
-                    .font(.footnote)
+                    .font(CNFont.semi(13, .footnote))
                     .foregroundStyle(CNColor.subtext)
                     .accessibilityIdentifier("settle.noticeEdited")
             }
@@ -148,7 +161,7 @@ struct SettlementView: View {
                 .disabled(!hasCost && !isEdited)
                 .accessibilityIdentifier("settle.copy")
             if !hasCost, !isEdited {
-                Text("비용을 넣으면 복사할 수 있어요.").font(.footnote).foregroundStyle(CNColor.subtext)
+                Text("비용을 넣으면 복사할 수 있어요.").font(CNFont.semi(13, .footnote)).foregroundStyle(CNColor.subtext)
             }
         }
     }
@@ -159,39 +172,13 @@ private struct TotalCard: View {
     let unpaid: Int
 
     var body: some View {
-        VStack(alignment: .leading, spacing: CNSpace.s) {
-            HStack {
-                Text("1인 금액").font(.subheadline).opacity(0.85)
-                Spacer()
-                Text(badge)
-                    .font(.footnote.weight(.bold))
-                    .foregroundStyle(CNColor.onBall)
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 5)
-                    .background(CNColor.ball, in: Capsule())
-                    .accessibilityIdentifier("settle.unpaid")
-            }
-            Text(result.baseAmount.map(Formats.won) ?? "차등 금액")
-                .font(.system(size: 38, weight: .heavy).monospacedDigit())
-                .minimumScaleFactor(0.6)
-                .lineLimit(1)
-                .accessibilityIdentifier("settle.base")
-            Text("총 \(Formats.won(result.total)) · \(result.shares.count)명")
-                .font(.subheadline)
-                .opacity(0.85)
-            if result.deducted > 0 {
-                Text("개인 지출 \(Formats.won(result.deducted)) 포함 · 걷을 비용 \(Formats.won(result.total - result.deducted))").font(.footnote).opacity(0.85)
-            }
-            if result.surplus > 0 {
-                Text("올림해서 \(Formats.won(result.surplus))이 남아요 (걷는 돈 \(Formats.won(result.collected))\(result.refunded > 0 ? ", 돌려줄 돈 \(Formats.won(result.refunded))" : ""))").font(.footnote).opacity(0.85)
-            } else if result.surplus < 0 {
-                Text("할인이 너무 커서 \(Formats.won(-result.surplus))이 모자라요").font(.footnote.weight(.bold)).foregroundStyle(CNColor.ball)
-            }
+        CNHero(title: result.baseAmount.map(Formats.won) ?? "게스트만 있어요", titleIdentifier: "settle.base") {
+            Text("1인 금액").font(CNFont.semi(11, .caption2)).foregroundStyle(CNColor.sage)
+            Spacer()
+            CNHeroBadge(text: badge).accessibilityIdentifier("settle.unpaid")
+        } info: {
+            Text("총 \(Formats.won(result.total)) · \(result.shares.count)명").font(CNFont.semi(12, .caption)).foregroundStyle(CNColor.onCourtTotal)
         }
-        .foregroundStyle(.white)
-        .padding(CNSpace.xl)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(CNColor.court, in: RoundedRectangle(cornerRadius: CNRadius.card))
     }
 
     private var badge: String {
@@ -200,18 +187,23 @@ private struct TotalCard: View {
     }
 }
 
-/// 올림 · 게스트 추가금 · 지각/조퇴 할인
+/// 올림 · 게스트 추가금
 private struct RulesCard: View {
     @Environment(CourtStore.self) private var store
 
-    private enum DiscountKind: Hashable { case attendance, percent, amount }
+    let result: Settlement
 
     var body: some View {
         @Bindable var store = store
         CNCard(title: "나누는 방법") {
-            Text("올림 단위").font(.subheadline).foregroundStyle(CNColor.subtext)
+            Text("올림 단위").font(CNFont.semi(14, .subheadline)).foregroundStyle(CNColor.subtext)
             CNChoiceRow(options: RoundingUnit.allCases.map { ($0, $0.label) }, selection: $store.meeting.settlement.rounding, identifier: "settle.rounding")
-            Divider()
+            if result.surplus > 0 {
+                Text("올림해서 \(Formats.won(result.surplus))이 남아요 (걷는 돈 \(Formats.won(result.collected))\(result.refunded > 0 ? ", 돌려줄 돈 \(Formats.won(result.refunded))" : ""))")
+                    .font(CNFont.semi(12, .caption))
+                    .foregroundStyle(CNColor.subtext)
+            }
+            Divider().overlay(CNColor.border)
             CNRow(title: "게스트 추가금") {
                 CNWonField(value: $store.meeting.settlement.guestSurcharge, identifier: "settle.guest")
             }
@@ -225,63 +217,8 @@ private struct RulesCard: View {
                     .accessibilityIdentifier("settle.guest.\(amount)")
                 }
             }
-            Text("게스트가 더 내는 만큼 회원이 덜 내요.").font(.caption).foregroundStyle(CNColor.subtext)
-            Divider()
-            CNRow(title: "지각 · 조퇴 차등") {
-                Toggle("지각 · 조퇴 차등", isOn: $store.meeting.settlement.usesPartialDiscount)
-                    .labelsHidden()
-                    .tint(CNColor.court)
-                    .accessibilityIdentifier("settle.partialToggle")
-            }
-            if store.meeting.settlement.usesPartialDiscount {
-                partialDiscountOptions
-            } else {
-                Text("늦게 오거나 먼저 간 사람도 똑같이 나눠 내요.").font(.caption).foregroundStyle(CNColor.subtext)
-            }
+            Text("게스트가 더 내는 만큼 회원이 덜 내요.").font(CNFont.semi(12, .caption)).foregroundStyle(CNColor.subtext)
         }
-    }
-
-    @ViewBuilder
-    private var partialDiscountOptions: some View {
-        CNChoiceRow(
-            options: [(DiscountKind.attendance, "참석 비율"), (.percent, "% 할인"), (.amount, "금액 할인")],
-            selection: discountKind, identifier: "settle.discount"
-        )
-        switch store.meeting.settlement.partialDiscount {
-        case .byAttendance:
-            Text("선수마다 정한 참석 비율만큼만 내요. (50% 참석 → 절반)").font(.caption).foregroundStyle(CNColor.subtext)
-        case .percent(let value):
-            CNRow(title: "모두 똑같이") {
-                CNStepper(label: "\(value)%", canDecrease: value > 10, canIncrease: value < 100, identifier: "settle.percent") {
-                    store.meeting.settlement.partialDiscount = .percent(value + $0 * 10)
-                }
-            }
-        case .amount(let value):
-            CNRow(title: "1인당 빼 주는 돈") {
-                CNWonField(value: Binding(
-                    get: { value }, set: { store.meeting.settlement.partialDiscount = .amount($0) }
-                ), identifier: "settle.discountAmount")
-            }
-        }
-    }
-
-    private var discountKind: Binding<DiscountKind> {
-        Binding(
-            get: {
-                switch store.meeting.settlement.partialDiscount {
-                case .byAttendance: .attendance
-                case .percent: .percent
-                case .amount: .amount
-                }
-            },
-            set: { kind in
-                store.meeting.settlement.partialDiscount = switch kind {
-                case .attendance: .byAttendance
-                case .percent: .percent(50)
-                case .amount: .amount(5_000)
-                }
-            }
-        )
     }
 }
 
@@ -296,21 +233,21 @@ private struct PaymentCard: View {
                 Button { toggle(share.id) } label: {
                     HStack(spacing: CNSpace.m) {
                         Image(systemName: isPaid ? "checkmark.circle.fill" : "circle")
-                            .font(.title3)
-                            .foregroundStyle(isPaid ? CNColor.accent : CNColor.subtext)
+                            .font(CNFont.semi(18, .title3))
+                            .foregroundStyle(isPaid ? CNColor.court : CNColor.subtext)
                         VStack(alignment: .leading, spacing: 1) {
-                            Text(share.name).font(.body.weight(.semibold)).foregroundStyle(CNColor.text)
-                            let notes = [share.isGuest ? "게스트" : nil, share.attendance.isPartial ? share.attendance.label : nil, share.deductionLabel]
+                            Text(share.name).font(CNFont.semi(15, .body)).foregroundStyle(CNColor.text)
+                            let notes = [share.isGuest ? "게스트" : nil, share.deductionLabel]
                                 .compactMap { $0 }
                             if !notes.isEmpty {
                                 Text(notes.joined(separator: " · "))
-                                    .font(.caption)
-                                    .foregroundStyle(CNColor.warning)
+                                    .font(CNFont.semi(12, .caption))
+                                    .foregroundStyle(share.isGuest ? CNColor.clay : CNColor.subtext)
                             }
                         }
                         Spacer()
                         Text(share.refund > 0 ? "돌려받기 \(Formats.won(share.refund))" : Formats.won(share.amount))
-                            .font(.body.weight(.semibold).monospacedDigit())
+                            .font(CNFont.semi(15, .body).monospacedDigit())
                             .foregroundStyle(isPaid ? CNColor.subtext : CNColor.text)
                             .strikethrough(isPaid)
                     }
@@ -388,6 +325,7 @@ struct ExpenseSheet: View {
                     Text("모두가 나눠 낼 비용에 더하고, 먼저 낸 선수의 몫에서 빼 줘요.")
                 }
             }
+            .cnForm()
             .navigationTitle(isNew ? "개인 지출 추가" : "개인 지출 고치기")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -413,7 +351,7 @@ struct ExpenseSheet: View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 6) {
                 ForEach(labels, id: \.self) { label in
-                    Button { draft.label = label } label: { CNChip(text: label) }
+                    Button { draft.label = label } label: { CNChip(text: label, height: 36) }
                         .buttonStyle(.plain)
                         .accessibilityHint("누르면 항목 칸에 채워요")
                         .accessibilityIdentifier("expense.recent.\(label)")
@@ -436,7 +374,7 @@ struct NoticeEditSheet: View {
             VStack(spacing: CNSpace.m) {
                 TextEditor(text: $text)
                     .scrollContentBackground(.hidden)
-                    .font(.body)
+                    .font(CNFont.semi(15, .body))
                     .foregroundStyle(CNColor.text)
                     .padding(CNSpace.s)
                     .background(CNColor.field, in: RoundedRectangle(cornerRadius: CNRadius.field))
@@ -446,11 +384,11 @@ struct NoticeEditSheet: View {
                     .disabled(text == automatic)
                     .accessibilityIdentifier("notice.reset")
                 Text("'원래대로'를 누르면 지금 비용 · 인원 · 계좌로 만든 문구로 돌아가요.")
-                    .font(.footnote)
+                    .font(CNFont.semi(13, .footnote))
                     .foregroundStyle(CNColor.subtext)
             }
             .padding(CNSpace.l)
-            .background(CNColor.background.ignoresSafeArea())
+            .background(CNColor.paper.ignoresSafeArea())
             .navigationTitle("공지 문구 수정")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -487,6 +425,7 @@ struct AccountSheet: View {
                     Text("이 기기 안에만 저장하고 어디에도 보내지 않아요. 정산 공지에만 들어가요.")
                 }
             }
+            .cnForm()
             .navigationTitle("총무 계좌")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

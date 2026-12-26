@@ -41,8 +41,8 @@ enum RosterParser {
         case gender(Gender)
         case skill(Double)
         case guest
-        case attendance(AttendanceKind)
-        case percent(Int)
+        /// 지각 · 조퇴 · 참석 비율. 사람 이름으로 잘못 읽지 않게 알아보기만 하고 쓰지 않는다 (모두 끝까지 참석)
+        case attendance
         case pair
         case plusGuest(Int)
         case excluded
@@ -92,17 +92,16 @@ enum RosterParser {
         if let g = genderWords[token] { return [.gender(g)] }
         if let s = skillWords[token] { return [.skill(s)] }
         if guestWords.contains(token) { return [.guest] }
-        if lateWords.contains(token) { return [.attendance(.late)] }
-        if earlyWords.contains(token) { return [.attendance(.leaveEarly)] }
+        if lateWords.contains(token) || earlyWords.contains(token) { return [.attendance] }
         if pairWords.contains(token) { return [.pair] }
         if excludedWords.contains(token) { return [.excluded] }
         if joinWords.contains(token) || noiseWords.contains(token) { return [.noise] }
 
         if token.hasPrefix("+"), let n = Int(token.dropFirst()) { return [.plusGuest(min(4, n))] }
-        if token.hasSuffix("%"), let n = Int(token.dropLast()) { return [.percent(n)] }
+        if token.hasSuffix("%"), Int(token.dropLast()) != nil { return [.attendance] }
         if let value = Double(token) {
             if Skill.range.contains(value) { return [.skill(value)] }
-            if value > 0, value < 1 { return [.percent(Int((value * 100).rounded()))] }
+            if value > 0, value < 1 { return [.attendance] }
             return [.noise]
         }
         // 붙여 쓴 정보: "여2.5" · "2.5남" · "ntrp3.0" · "남중"
@@ -119,7 +118,7 @@ enum RosterParser {
 
         // 숫자가 섞인 말(7시, 19:30, 12/28, 3년, 90년생, 5분)은 이름이 아니다
         if token.first?.isNumber == true { return [.noise] }
-        if token.contains("늦") { return [.attendance(.late)] }
+        if token.contains("늦") { return [.attendance] }
         if token.contains("불참") { return [.excluded] }
         if token.contains("참석") || token.contains("참가") { return [.noise] }
         if token.count >= 3, ["요", "니다", "세요", "할게", "갈게"].contains(where: token.hasSuffix) { return [.noise] }
@@ -421,8 +420,6 @@ enum RosterParser {
 
             for draft in drafts {
                 var player = Player(name: draft.name)
-                var percent: Int?
-                var kind: AttendanceKind?
                 var companions = 0
                 var isExcluded = draft.section == .excluded
 
@@ -437,17 +434,12 @@ enum RosterParser {
                     case .gender(let g): player.gender = g
                     case .skill(let s): player.skill = s
                     case .guest: player.isGuest = true
-                    case .attendance(let k): kind = k
-                    case .percent(let p): percent = p
                     case .plusGuest(let n): companions = n
                     case .excluded: isExcluded = true
-                    case .pair, .noise: break
+                    case .pair, .attendance, .noise: break
                     }
                 }
                 if isExcluded { roster.excludedNames.append(player.name); continue }
-                if kind != nil || (percent.map { $0 < 100 } ?? false) {
-                    player.attendance = Attendance(kind ?? .late, percent: percent ?? 50)
-                }
                 if draft.name == "게스트" {
                     guestNumber += 1
                     player.isGuest = true

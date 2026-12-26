@@ -17,7 +17,7 @@ struct CourtNApp: App {
                         SplashView(onFinish: hideSplash).transition(.opacity)
                     }
                 }
-                .tint(CNColor.accent)
+                .tint(CNColor.court)
                 .preferredColorScheme(LaunchOptions.forcesDark ? .dark : nil)
                 .onChange(of: scenePhase) { _, phase in
                     if phase != .active { store.saveNow() }

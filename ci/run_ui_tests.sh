@@ -35,9 +35,9 @@ run_once() {  # <테스트> <회차>
   wait "$pid" 2>/dev/null
   echo "$1 #$2: $((SECONDS - start))초" >> "$RESULTS"
   grep -E "Test [Cc]ase|error:|\*\* TEST" "$log" >> "$RESULTS"
-  # 오래 걸린 조작 5개 (다음 줄까지 걸린 초)
+  # 오래 걸린 조작 5개 (다음 줄까지 걸린 초 · 시작한 때 · 조작 <- 그 앞의 조작)
   sed -nE 's/^ *t = +([0-9.]+)s +(.*)/\1 \2/p' "$log" | cut -c1-150 \
-    | awk 'NR > 1 { printf "  %.0f초 %s\n", $1 - t, text } { t = $1; $1 = ""; text = $0 }' | sort -k1 -rn | head -5 >> "$RESULTS"
+    | awk 'NR > 1 { printf "  %.0f초 @%.0f%s <-%s\n", $1 - t, t, text, before } { t = $1; $1 = ""; if (text !~ /to idle/) before = text; text = $0 }' | sort -k1 -rn | head -5 >> "$RESULTS"
   if grep -q "\*\* TEST EXECUTE SUCCEEDED \*\*" "$log"; then return 0; fi
   tail -60 "$log" > "$SHOTS/ui-tail-$1-$2.txt"
   return $code

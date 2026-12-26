@@ -40,8 +40,7 @@ enum BracketGenerator {
                     let s = seating.slots[(c * 4)..<(c * 4 + 4)].map { players[$0].id }
                     return Match(court: c + 1, teamA: [s[0], s[1]], teamB: [s[2], s[3]])
                 },
-                resting: seating.slots.dropFirst(seating.courts * 4).sorted().map { players[$0].id },
-                absent: seating.absent.map { players[$0].id }
+                resting: seating.slots.dropFirst(seating.courts * 4).sorted().map { players[$0].id }
             )
         }
         return Schedule(mode: mode, minutesPerGame: minutesPerGame, rounds: result)
@@ -52,7 +51,6 @@ enum BracketGenerator {
 private struct Seating {
     var slots: [Int]
     var courts: Int
-    var absent: [Int]
 }
 
 /// 벌점. 큰 것부터 먼저 지켜진다.
@@ -77,7 +75,6 @@ private struct Context {
     let gender: [Int]
     /// 고정 페어 상대 (없으면 -1)
     let partner: [Int]
-    let available: [[Int]]
 
     init(players: [Player], courts: Int, rounds: Int, mode: MatchMode, usesSkill: Bool) {
         count = players.count
@@ -89,9 +86,6 @@ private struct Context {
         gender = players.map { $0.gender == .male ? 0 : ($0.gender == .female ? 1 : 2) }
         let index = Dictionary(uniqueKeysWithValues: players.enumerated().map { ($1.id, $0) })
         partner = players.map { $0.partnerID.flatMap { index[$0] } ?? -1 }
-        available = (0..<rounds).map { r in
-            players.indices.filter { players[$0].attendance.isAvailable(round: r, of: rounds) }
-        }
     }
 
     // MARK: 전체 대진 한 벌
@@ -100,19 +94,18 @@ private struct Context {
         var history = History(count: count)
         var total = 0.0
         var result: [Seating] = []
-        for r in 0..<rounds {
+        for _ in 0..<rounds {
             var best: (cost: Double, seating: Seating)?
             for _ in 0..<3 {
-                let candidate = seatRound(r, history: history, using: &random)
+                let candidate = seatRound(history: history, using: &random)
                 if best == nil || candidate.cost < best!.cost { best = candidate }
             }
             total += best!.cost
-            history.record(best!.seating, available: available[r], partner: partner)
+            history.record(best!.seating, partner: partner)
             result.append(best!.seating)
         }
-        // 마지막에 경기 수 차이가 크게 남은 대진은 피한다 (끝까지 있던 선수끼리만 비교)
-        let fullTime = (0..<count).filter { p in available.allSatisfy { $0.contains(p) } }.map { history.games[$0] }
-        if let most = fullTime.max(), let fewest = fullTime.min(), most - fewest > 1 {
+        // 마지막에 경기 수 차이가 크게 남은 대진은 피한다
+        if let most = history.games.max(), let fewest = history.games.min(), most - fewest > 1 {
             total += Double(most - fewest - 1) * 200
         }
         return (total, result)
@@ -120,30 +113,24 @@ private struct Context {
 
     // MARK: 한 라운드
 
-    private func seatRound(_ round: Int, history: History, using random: inout SeededGenerator) -> (cost: Double, seating: Seating) {
-        let here = available[round]
-        let courts = min(self.courts, here.count / 4)
-        let absent = (0..<count).filter { !here.contains($0) }
-        guard courts > 0 else { return (0, Seating(slots: here, courts: 0, absent: absent)) }
-
-        var isHere = [Bool](repeating: false, count: count)
-        for p in here { isHere[p] = true }
-        var slots = startingOrder(here, isHere: isHere, history: history, using: &random)
+    private func seatRound(history: History, using random: inout SeededGenerator) -> (cost: Double, seating: Seating) {
+        let courts = min(self.courts, count / 4)
+        var slots = startingOrder(history: history, using: &random)
         let playing = courts * 4
 
         // 자리 하나를 앉혔을 때의 벌점을 미리 계산
         var playCost = [Double](repeating: 0, count: count)
         var restCost = [Double](repeating: 0, count: count)
-        for p in here {
+        for p in 0..<count {
             let streak = history.playStreak[p], rest = history.restStreak[p], debt = history.debt[p]
-            let share = Double(playing) / Double(here.count)
+            let share = Double(playing) / Double(count)
             let afterPlay = debt + 1 - share, afterRest = debt - share
             playCost[p] = Penalty.gameCountGap * afterPlay * afterPlay + (streak >= 2 ? Penalty.thirdGameInARow * Double(streak - 1) : 0)
             restCost[p] = Penalty.gameCountGap * afterRest * afterRest + Penalty.consecutiveRest * Double(rest * rest)
         }
 
         func groupCost(_ slot: Int) -> Double {
-            if slot < playing { return courtCost(slots, at: slot / 4 * 4, isHere: isHere, playCost: playCost, history: history) }
+            if slot < playing { return courtCost(slots, at: slot / 4 * 4, playCost: playCost, history: history) }
             return restCost[slots[slot]]
         }
         func costOfGroups(_ a: Int, _ b: Int) -> Double {
@@ -155,7 +142,7 @@ private struct Context {
         for a in 0..<playing { for b in (a + 1)..<slots.count { order.append((a, b)) } }
         order.shuffle(using: &random)
         // 고정 페어는 두 명이 함께 움직여야 하므로 "팀 ↔ 팀", "팀 ↔ 휴식 2명" 맞바꾸기도 해 본다
-        let hasPairs = here.contains { partner[$0] >= 0 && isHere[partner[$0]] }
+        let hasPairs = partner.contains { $0 >= 0 }
 
         var improved = true, passes = 0
         while improved, passes < 12 {
@@ -166,26 +153,26 @@ private struct Context {
                 slots.swapAt(a, b)
                 if costOfGroups(a, b) < before - 1e-9 { improved = true } else { slots.swapAt(a, b) }
             }
-            if hasPairs, moveTeams(&slots, playing: playing, isHere: isHere, playCost: playCost, restCost: restCost, history: history) {
+            if hasPairs, moveTeams(&slots, playing: playing, playCost: playCost, restCost: restCost, history: history) {
                 improved = true
             }
         }
 
         var total = 0.0
-        for c in 0..<courts { total += courtCost(slots, at: c * 4, isHere: isHere, playCost: playCost, history: history) }
+        for c in 0..<courts { total += courtCost(slots, at: c * 4, playCost: playCost, history: history) }
         for s in playing..<max(playing, slots.count) { total += restCost[slots[s]] }
-        return (total, Seating(slots: slots, courts: courts, absent: absent))
+        return (total, Seating(slots: slots, courts: courts))
     }
 
     /// 급한 사람(오래 쉰 사람) 먼저, 페어는 붙여서 앉힌 첫 배치
-    private func startingOrder(_ here: [Int], isHere: [Bool], history: History, using random: inout SeededGenerator) -> [Int] {
+    private func startingOrder(history: History, using random: inout SeededGenerator) -> [Int] {
         func urgency(_ p: Int) -> Double {
             Double(history.restStreak[p]) * 10 - history.debt[p] * 2 - (history.playStreak[p] >= 2 ? 15 : 0)
         }
         var units: [(members: [Int], key: Double)] = []
-        for p in here {
+        for p in 0..<count {
             let mate = partner[p]
-            if mate >= 0, isHere[mate] {
+            if mate >= 0 {
                 if p < mate { units.append(([p, mate], max(urgency(p), urgency(mate)) + Double.random(in: 0..<1, using: &random))) }
             } else {
                 units.append(([p], urgency(p) + Double.random(in: 0..<1, using: &random)))
@@ -205,11 +192,11 @@ private struct Context {
     }
 
     private func moveTeams(
-        _ slots: inout [Int], playing: Int, isHere: [Bool], playCost: [Double], restCost: [Double], history: History
+        _ slots: inout [Int], playing: Int, playCost: [Double], restCost: [Double], history: History
     ) -> Bool {
         func cost(_ slots: [Int]) -> Double {
             var total = 0.0
-            for c in stride(from: 0, to: playing, by: 4) { total += courtCost(slots, at: c, isHere: isHere, playCost: playCost, history: history) }
+            for c in stride(from: 0, to: playing, by: 4) { total += courtCost(slots, at: c, playCost: playCost, history: history) }
             for s in playing..<max(playing, slots.count) { total += restCost[slots[s]] }
             return total
         }
@@ -239,10 +226,10 @@ private struct Context {
 
     // MARK: 벌점
 
-    private func courtCost(_ slots: [Int], at start: Int, isHere: [Bool], playCost: [Double], history: History) -> Double {
+    private func courtCost(_ slots: [Int], at start: Int, playCost: [Double], history: History) -> Double {
         let a = slots[start], b = slots[start + 1], c = slots[start + 2], d = slots[start + 3]
         var cost = playCost[a] + playCost[b] + playCost[c] + playCost[d]
-        cost += teamCost(a, b, isHere: isHere, history: history) + teamCost(c, d, isHere: isHere, history: history)
+        cost += teamCost(a, b, history: history) + teamCost(c, d, history: history)
         for (x, y) in [(a, c), (a, d), (b, c), (b, d)] {
             let met = Double(history.opponents[x * count + y])
             cost += Penalty.repeatedOpponent * met * met
@@ -262,11 +249,11 @@ private struct Context {
         return cost
     }
 
-    private func teamCost(_ a: Int, _ b: Int, isHere: [Bool], history: History) -> Double {
+    private func teamCost(_ a: Int, _ b: Int, history: History) -> Double {
         if partner[a] == b { return 0 }
         var cost = 0.0
-        if partner[a] >= 0, isHere[partner[a]] { cost += Penalty.brokenPair }
-        if partner[b] >= 0, isHere[partner[b]] { cost += Penalty.brokenPair }
+        if partner[a] >= 0 { cost += Penalty.brokenPair }
+        if partner[b] >= 0 { cost += Penalty.brokenPair }
         let together = Double(history.partners[a * count + b])
         return cost + Penalty.repeatedPartner * together * (together + 1)
     }
@@ -314,7 +301,7 @@ private struct History {
     var games: [Int]
     var restStreak: [Int]
     var playStreak: [Int]
-    /// 공평한 몫보다 더 친 경기 수 (음수 = 덜 침). 지각 · 조퇴한 선수는 있는 라운드만 센다.
+    /// 공평한 몫보다 더 친 경기 수 (음수 = 덜 침)
     var debt: [Double]
     var partners: [Int]
     var opponents: [Int]
@@ -330,10 +317,9 @@ private struct History {
         opponents = partners
     }
 
-    mutating func record(_ seating: Seating, available: [Int], partner: [Int]) {
-        guard seating.courts > 0 else { return }
+    mutating func record(_ seating: Seating, partner: [Int]) {
         let playing = seating.courts * 4
-        let share = Double(playing) / Double(available.count)
+        let share = Double(playing) / Double(count)
         for (slot, p) in seating.slots.enumerated() {
             if slot < playing {
                 games[p] += 1

@@ -15,14 +15,16 @@ struct ArchiveView: View {
     var body: some View {
         NavigationStack {
             List {
-                rosterSection
-                meetingSection
-                backupSection
+                rosterSection.listRowBackground(CNColor.card)
+                meetingSection.listRowBackground(CNColor.card)
+                backupSection.listRowBackground(CNColor.card)
             }
+            .scrollContentBackground(.hidden)
             .navigationTitle("모임 보관함")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("닫기") { dismiss() }.accessibilityIdentifier("archive.close") } }
         }
+        .presentationBackground(CNColor.paper.opacity(0.88))
         .overlay(alignment: .bottom) { ToastView() }
         .storeAlert()
         .onAppear { store.isSheetOpen = true }
@@ -39,16 +41,16 @@ struct ArchiveView: View {
                     if store.meeting.players.isEmpty { load(roster, .replace) } else { loading = roster }
                 } label: {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(roster.name).font(.body.weight(.semibold)).foregroundStyle(CNColor.text)
+                        Text(roster.name).font(CNFont.semi(15, .body)).foregroundStyle(CNColor.text)
                         Text("\(roster.players.count)명 · " + roster.players.prefix(5).map(\.name).joined(separator: ", ") + (roster.players.count > 5 ? " …" : ""))
-                            .font(.footnote)
+                            .font(CNFont.semi(13, .footnote))
                             .foregroundStyle(CNColor.subtext)
                             .lineLimit(1)
                     }
                 }
                 .accessibilityIdentifier("archive.roster.\(roster.name)")
                 .swipeActions {
-                    Button("삭제", role: .destructive) { store.deleteRoster(roster.id) }
+                    Button("삭제", role: .destructive) { store.deleteRoster(roster.id) }.tint(CNColor.clay)
                     Button("복사") { store.duplicateRoster(roster) }.tint(CNColor.court)
                 }
                 .contextMenu {
@@ -80,6 +82,10 @@ struct ArchiveView: View {
     private var meetingSection: some View {
         Section {
             Button { asksNewMeeting = true } label: { Label("새 모임 시작", systemImage: "plus") }
+                .buttonStyle(CNPrimaryButtonStyle(height: 44))
+                .listRowInsets(EdgeInsets())
+                .listRowBackground(Color.clear)
+                .listRowSeparator(.hidden)
                 .disabled(!store.meeting.hasContent)
                 .accessibilityIdentifier("archive.new")
                 .confirmationDialog("새 모임을 시작할까요?", isPresented: $asksNewMeeting, titleVisibility: .visible) {
@@ -98,15 +104,15 @@ struct ArchiveView: View {
                 } label: {
                     HStack {
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(past.displayName).font(.body.weight(.semibold)).foregroundStyle(CNColor.text)
-                            Text("\(Formats.day(past.date)) · \(past.players.count)명").font(.footnote).foregroundStyle(CNColor.subtext)
+                            Text(past.displayName).font(CNFont.semi(15, .body)).foregroundStyle(CNColor.text)
+                            Text("\(Formats.day(past.date)) · \(past.players.count)명").font(CNFont.semi(13, .footnote)).foregroundStyle(CNColor.subtext)
                         }
                         Spacer()
                         let unpaid = past.unpaidShares.count
-                        if unpaid > 0 { Text("미입금 \(unpaid)명").font(.footnote.weight(.semibold)).foregroundStyle(CNColor.warning) }
+                        if unpaid > 0 { Text("미입금 \(unpaid)명").font(CNFont.semi(13, .footnote)).foregroundStyle(CNColor.clay) }
                     }
                 }
-                .swipeActions { Button("삭제", role: .destructive) { store.deletePastMeeting(past.id) } }
+                .swipeActions { Button("삭제", role: .destructive) { store.deletePastMeeting(past.id) }.tint(CNColor.clay) }
             }
         } header: {
             Text("지난 모임")
@@ -134,7 +140,8 @@ struct ArchiveView: View {
                 } message: { _ in
                     Text("지금 기기에 있는 모임 · 명단 · 계좌가 백업 내용으로 바뀌어요.")
                 }
-            Button(role: .destructive) { asksReset = true } label: { Label("모두 지우기", systemImage: "trash") }
+            Button { asksReset = true } label: { Label("모두 지우기", systemImage: "trash") }
+                .foregroundStyle(CNColor.clay)
                 .confirmationDialog("모두 지울까요?", isPresented: $asksReset, titleVisibility: .visible) {
                     Button("모두 지우기", role: .destructive) { store.resetAll() }
                     Button("취소", role: .cancel) {}

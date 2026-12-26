@@ -37,49 +37,6 @@ enum Skill {
     }
 }
 
-enum AttendanceKind: String, Codable, CaseIterable, Hashable {
-    case full, late, leaveEarly
-
-    var label: String {
-        switch self {
-        case .full: "전체"
-        case .late: "지각"
-        case .leaveEarly: "조퇴"
-        }
-    }
-}
-
-/// 참석 비율. 전체 참석은 항상 100%.
-struct Attendance: Codable, Hashable {
-    private(set) var kind: AttendanceKind
-    /// 1~100 (%)
-    private(set) var percent: Int
-
-    static let full = Attendance(.full)
-    static let partialPercents = [75, 50, 25]
-
-    init(_ kind: AttendanceKind, percent: Int = 50) {
-        self.kind = kind
-        self.percent = kind == .full ? 100 : min(100, max(1, percent))
-    }
-
-    var isPartial: Bool { kind != .full }
-
-    var label: String {
-        isPartial ? "\(kind.label) \(percent)%" : kind.label
-    }
-
-    /// 전체 `rounds` 라운드 중 이 선수가 코트에 있을 수 있는 라운드 (지각 = 앞쪽 빠짐, 조퇴 = 뒤쪽 빠짐)
-    func isAvailable(round: Int, of rounds: Int) -> Bool {
-        let present = max(1, Int((Double(rounds * percent) / 100).rounded()))
-        switch kind {
-        case .full: return true
-        case .late: return round >= rounds - present
-        case .leaveEarly: return round < present
-        }
-    }
-}
-
 struct Player: Identifiable, Codable, Hashable {
     var id = UUID()
     var name: String
@@ -87,7 +44,6 @@ struct Player: Identifiable, Codable, Hashable {
     /// nil = 미정
     var skill: Double?
     var isGuest = false
-    var attendance: Attendance = .full
     /// 고정 페어 상대. 항상 양쪽이 서로를 가리킨다 (`[Player].setPair` 로만 바꾼다)
     var partnerID: UUID?
 
@@ -113,14 +69,13 @@ extension Array where Element == Player {
         removeAll { $0.id == id }
     }
 
-    /// 보관함 명단을 불러올 때: 새 id 로 복사하고 페어 연결을 옮긴다. 참석 비율은 그날 일이라 전체로 되돌린다.
+    /// 보관함 명단을 불러올 때: 새 id 로 복사하고 페어 연결을 옮긴다.
     func copiedForNewMeeting() -> [Player] {
         let newIDs = Dictionary(uniqueKeysWithValues: map { ($0.id, UUID()) })
         return map { old in
             var copy = old
             copy.id = newIDs[old.id]!
             copy.partnerID = old.partnerID.flatMap { newIDs[$0] }
-            copy.attendance = .full
             return copy
         }
     }
@@ -134,7 +89,6 @@ extension Array where Element == Player {
                 if new.gender != .unknown { self[i].gender = new.gender }
                 if let skill = new.skill { self[i].skill = skill }
                 if new.isGuest { self[i].isGuest = true }
-                if new.attendance.isPartial { self[i].attendance = new.attendance }
             } else {
                 idMap[new.id] = new.id
                 var added = new

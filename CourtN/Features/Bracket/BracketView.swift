@@ -23,26 +23,26 @@ struct BracketView: View {
                     )
                     .padding(CNSpace.l)
                 } else {
-                    LazyVStack(spacing: CNSpace.l) {
+                    LazyVStack(spacing: CNSpace.m) {
                         optionsCard
                         if let schedule = store.meeting.schedule { board(schedule) }
                     }
                     .padding(CNSpace.l)
                 }
             }
-            .cnScreen()
-            .navigationTitle("대진표")
-            .toolbar {
+            .cnTabScreen("대진표") {
                 if let schedule = store.meeting.schedule, store.meeting.players.count >= 4 {
-                    ToolbarItemGroup(placement: .topBarTrailing) {
-                        Button {
-                            UIPasteboard.general.string = BracketText.make(meeting: store.meeting, schedule: schedule)
-                            store.showToast("텍스트 대진표를 복사했어요")
-                        } label: { Label("텍스트 복사", systemImage: "doc.on.doc") }
-                            .accessibilityIdentifier("bracket.copy")
-                        Button { showsShare = true } label: { Label("이미지 공유", systemImage: "square.and.arrow.up") }
-                            .accessibilityIdentifier("bracket.share")
-                    }
+                    Button {
+                        UIPasteboard.general.string = BracketText.make(meeting: store.meeting, schedule: schedule)
+                        store.showToast("텍스트 대진표를 복사했어요")
+                    } label: { Image(systemName: "doc.on.doc") }
+                        .buttonStyle(CNHeaderButtonStyle())
+                        .accessibilityLabel("텍스트 복사")
+                        .accessibilityIdentifier("bracket.copy")
+                    Button { showsShare = true } label: { Image(systemName: "square.and.arrow.up") }
+                        .buttonStyle(CNHeaderButtonStyle())
+                        .accessibilityLabel("이미지 공유")
+                        .accessibilityIdentifier("bracket.share")
                 }
             }
             .sheet(isPresented: $showsShare) { ShareBracketSheet() }
@@ -70,7 +70,7 @@ struct BracketView: View {
                         Button("\(minutes)분") { store.meeting.bracketOptions.minutesPerGame = minutes }
                     }
                 } label: {
-                    CNChip(text: "\(store.meeting.bracketOptions.minutesPerGame)분", icon: "clock", isOn: true, kind: .menu)
+                    CNChip(text: "\(store.meeting.bracketOptions.minutesPerGame)분", icon: "clock", isOn: true, kind: .menu, isOutlined: true)
                 }
                 .cnSelected(true)
                 .accessibilityIdentifier("bracket.minutes")
@@ -80,7 +80,8 @@ struct BracketView: View {
                     label: "\(store.meeting.roundCount)라운드",
                     canDecrease: store.meeting.roundCount > BracketOptions.roundRange.lowerBound,
                     canIncrease: store.meeting.roundCount < BracketOptions.roundRange.upperBound,
-                    identifier: "bracket.rounds"
+                    identifier: "bracket.rounds",
+                    isOutlined: true
                 ) { step in
                     let value = store.meeting.roundCount + step
                     // 총 시간으로 계산한 값과 같아지면 다시 자동으로
@@ -89,10 +90,10 @@ struct BracketView: View {
             }
             SkillOptionRow()
             Text("\(store.meeting.players.count)명 · 코트 \(store.meeting.courtCount)면 · \(Formats.duration(store.meeting.totalMinutes))")
-                .font(.footnote)
+                .font(CNFont.semi(13, .footnote))
                 .foregroundStyle(CNColor.subtext)
             if needsGender {
-                Text("성별이 미정인 선수가 있어요. 정해 주면 더 정확하게 짜요.").font(.footnote).foregroundStyle(CNColor.warning)
+                Text("성별이 미정인 선수가 있어요. 정해 주면 더 정확하게 짜요.").font(CNFont.semi(13, .footnote)).foregroundStyle(CNColor.clay)
             }
             Button {
                 if store.meeting.schedule?.hasAnyScore == true { asksRegenerate = true } else { generate() }
@@ -117,13 +118,17 @@ struct BracketView: View {
         let isOn = store.meeting.bracketOptions.mode == mode
         return Button { store.meeting.bracketOptions.mode = mode } label: {
             VStack(alignment: .leading, spacing: 2) {
-                Text(mode.label).font(.subheadline.weight(.bold))
-                Text(mode == .balanced && !store.meeting.bracketOptions.usesSkill ? "NTRP를 꺼서 랜덤과 같아요" : mode.detail).font(.caption).opacity(0.8).lineLimit(1).minimumScaleFactor(0.7)
+                Text(mode.label).font(CNFont.extra(14, .subheadline))
+                Text(mode == .balanced && !store.meeting.bracketOptions.usesSkill ? "NTRP를 꺼서 랜덤과 같아요" : mode.detail)
+                    .font(CNFont.semi(12, .caption))
+                    .foregroundStyle(isOn ? CNColor.sage : CNColor.subtext)
+                    .lineLimit(1).minimumScaleFactor(0.7)
             }
             .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
             .padding(.horizontal, CNSpace.m)
-            .foregroundStyle(isOn ? Color.white : CNColor.text)
-            .background(isOn ? CNColor.court : CNColor.field, in: RoundedRectangle(cornerRadius: CNRadius.field))
+            .foregroundStyle(isOn ? CNColor.onCourt : CNColor.text)
+            .background(isOn ? CNColor.court : CNColor.surface, in: RoundedRectangle(cornerRadius: CNRadius.field))
+            .overlay { if !isOn { RoundedRectangle(cornerRadius: CNRadius.field).strokeBorder(CNColor.border, lineWidth: 1) } }
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
@@ -141,15 +146,15 @@ struct BracketView: View {
     @ViewBuilder private func board(_ schedule: Schedule) -> some View {
         if store.meeting.isScheduleStale {
             Label("명단이 바뀌었어요. '다시 섞기'를 누르면 새 명단으로 짜요.", systemImage: "exclamationmark.triangle.fill")
-                .font(.footnote.weight(.semibold))
-                .foregroundStyle(CNColor.warning)
+                .font(CNFont.semi(13, .footnote))
+                .foregroundStyle(CNColor.clay)
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
         ReportCard(report: BracketReport(schedule: schedule, players: store.meeting.players), mode: schedule.mode,
                    showsSkill: store.meeting.bracketOptions.usesSkill)
         Text(picked == nil ? "선수를 누르거나 끌어서 같은 라운드 안에서 자리를 바꿀 수 있어요." : "바꿀 상대를 눌러 주세요. 한 번 더 누르면 취소돼요.")
-            .font(.footnote)
-            .foregroundStyle(picked == nil ? CNColor.subtext : CNColor.accent)
+            .font(CNFont.semi(13, .footnote))
+            .foregroundStyle(picked == nil ? CNColor.subtext : CNColor.teal)
             .frame(maxWidth: .infinity, alignment: .leading)
         ForEach(schedule.rounds) { round in
             RoundCard(
@@ -223,7 +228,7 @@ private struct ReportCard: View {
                 }
             }
             if report.consecutiveRests > 0 || report.longStreaks > 0 {
-                Text("코트 수에 비해 인원이 적거나 많으면 다 지킬 수 없어요. 코트 수를 줄이거나 라운드를 조절해 보세요.").font(.caption).foregroundStyle(CNColor.subtext)
+                Text("코트 수에 비해 인원이 적거나 많으면 다 지킬 수 없어요. 코트 수를 줄이거나 라운드를 조절해 보세요.").font(CNFont.semi(12, .caption)).foregroundStyle(CNColor.subtext)
             }
         }
         .accessibilityIdentifier("bracket.report")
@@ -231,12 +236,12 @@ private struct ReportCard: View {
 
     private func line(_ title: String, _ value: String, good: Bool) -> some View {
         HStack {
-            Image(systemName: good ? "checkmark.circle.fill" : "info.circle.fill").foregroundStyle(good ? CNColor.accent : CNColor.warning)
+            Image(systemName: good ? "checkmark.circle.fill" : "info.circle.fill").foregroundStyle(good ? CNColor.teal : CNColor.clay)
             Text(title).foregroundStyle(CNColor.subtext)
             Spacer()
             Text(value).fontWeight(.semibold).foregroundStyle(CNColor.text)
         }
-        .font(.subheadline)
+        .font(CNFont.semi(14, .subheadline))
         .accessibilityElement(children: .combine)
     }
 }

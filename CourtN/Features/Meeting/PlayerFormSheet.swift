@@ -27,24 +27,17 @@ struct PlayerFormSheet: View {
         NavigationStack {
             Form {
                 nameSection
-                Section {
-                    choice("성별") {
-                        Picker("성별", selection: $draft.gender) {
-                            ForEach(Gender.allCases, id: \.self) { Text($0.label).tag($0) }
-                        }
-                    }
-                    if store.meeting.bracketOptions.usesSkill {
+                genderSection
+                if store.meeting.bracketOptions.usesSkill {
+                    Section {
                         Picker("실력(NTRP)", selection: $draft.skill) {
                             Text("미정").tag(Double?.none)
                             ForEach(Skill.steps, id: \.self) { Text(Skill.label($0)).tag(Double?.some($0)) }
                         }
                         .accessibilityIdentifier("edit.skill")
                     }
-                    Toggle("게스트", isOn: $draft.isGuest)
-                        .tint(CNColor.court)
-                        .accessibilityIdentifier("edit.guest")
+                    .listRowBackground(CNColor.card)
                 }
-                attendanceSection
                 Section {
                     Picker("고정 페어", selection: $partnerID) {
                         Text("없음").tag(UUID?.none)
@@ -52,30 +45,46 @@ struct PlayerFormSheet: View {
                     }
                     .accessibilityIdentifier("edit.pair")
                 }
+                .listRowBackground(CNColor.card)
+                Section {
+                    Toggle("게스트", isOn: $draft.isGuest)
+                        .tint(CNColor.clay)
+                        .accessibilityIdentifier("edit.guest")
+                }
+                .listRowBackground(CNColor.card)
+                Section {
+                    Text("성별 · 실력은 대진표를 짤 때 쓰고, 페어 · 게스트는 정산에도 반영돼요.")
+                        .font(CNFont.semi(13, .footnote))
+                        .foregroundStyle(CNColor.subtext)
+                }
+                .listRowBackground(CNColor.field)
             }
+            .listSectionSpacing(CNSpace.m)
+            .cnForm()
             .scrollDismissesKeyboard(.immediately)
             .navigationTitle(isNew ? "선수 추가" : "선수 고치기")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(addedNames.isEmpty ? "취소" : "닫기") { dismiss() }.accessibilityIdentifier("edit.close")
+                    Button(addedNames.isEmpty ? "취소" : "닫기") { dismiss() }
+                        .foregroundStyle(CNColor.subtext)
+                        .accessibilityIdentifier("edit.close")
                 }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("저장") { if save() { dismiss() } }
-                        .disabled(!canSave)
-                        .accessibilityIdentifier("edit.save")
-                }
+                // 고칠 때는 아래 큰 '저장' 하나만 둔다
+                if isNew { ToolbarItem(placement: .confirmationAction) { saveButton } }
             }
             .safeAreaInset(edge: .bottom) {
-                if isNew {
-                    Button("저장 및 계속 추가", action: saveAndContinue)
-                        .buttonStyle(CNPrimaryButtonStyle())
-                        .disabled(!canSave)
-                        .accessibilityIdentifier("edit.saveNext")
-                        .padding(.horizontal, CNSpace.l)
-                        .padding(.vertical, CNSpace.s)
-                        .background(.bar)
+                Group {
+                    if isNew {
+                        Button("저장 및 계속 추가", action: saveAndContinue)
+                            .disabled(!canSave)
+                            .accessibilityIdentifier("edit.saveNext")
+                    } else {
+                        saveButton
+                    }
                 }
+                .buttonStyle(CNPrimaryButtonStyle())
+                .cnBottomBar()
             }
         }
         .presentationDetents([.large])
@@ -85,6 +94,12 @@ struct PlayerFormSheet: View {
             if isNew { isNameFocused = true }
         }
         .onDisappear { store.isSheetOpen = false }
+    }
+
+    private var saveButton: some View {
+        Button("저장") { if save() { dismiss() } }
+            .disabled(!canSave)
+            .accessibilityIdentifier("edit.save")
     }
 
     private var nameSection: some View {
@@ -98,41 +113,31 @@ struct PlayerFormSheet: View {
                 .accessibilityIdentifier("edit.name")
         } footer: {
             if isDuplicate {
-                Text("같은 이름이 있어요. 구별되게 적어 주세요. (예: 서연B)").foregroundStyle(CNColor.warning)
+                Text("같은 이름이 있어요. 구별되게 적어 주세요. (예: 서연B)").foregroundStyle(CNColor.clay)
             } else if !addedNames.isEmpty {
                 Text("\(addedNames.count)명 추가했어요: \(addedNames.joined(separator: ", "))")
                     .accessibilityIdentifier("edit.added")
             }
         }
+        .listRowBackground(CNColor.card)
     }
 
-    private var attendanceSection: some View {
+    private var genderSection: some View {
         Section {
-            choice("참여 시간") {
-                Picker("참여 시간", selection: Binding(
-                    get: { draft.attendance.kind },
-                    set: { draft.attendance = Attendance($0, percent: draft.attendance.isPartial ? draft.attendance.percent : 50) }
-                )) {
-                    ForEach(AttendanceKind.allCases, id: \.self) { Text($0.label).tag($0) }
+            HStack(spacing: CNSpace.s) {
+                Text("성별").foregroundStyle(CNColor.text)
+                Spacer()
+                ForEach(Gender.allCases, id: \.self) { gender in
+                    let isOn = draft.gender == gender
+                    Button { draft.gender = gender } label: { CNChip(text: gender.label, isOn: isOn, height: 36) }
+                        .buttonStyle(.plain)
+                        .cnSelected(isOn)
+                        .accessibilityLabel(gender.label)
+                        .accessibilityIdentifier("edit.gender.\(gender.label)")
                 }
             }
-            if draft.attendance.isPartial {
-                Stepper("참석 비율 \(draft.attendance.percent)%", value: Binding(
-                    get: { draft.attendance.percent },
-                    set: { draft.attendance = Attendance(draft.attendance.kind, percent: $0) }
-                ), in: 10...90, step: 5)
-            }
-        } footer: {
-            Text("지각은 앞 라운드, 조퇴는 뒤 라운드에서 빼고 대진을 짜요.")
         }
-    }
-
-    private func choice(_ title: String, @ViewBuilder picker: () -> some View) -> some View {
-        VStack(alignment: .leading, spacing: CNSpace.s) {
-            Text(title).font(.subheadline).foregroundStyle(CNColor.subtext).accessibilityHidden(true)
-            picker().pickerStyle(.segmented)
-        }
-        .padding(.vertical, CNSpace.xs)
+        .listRowBackground(CNColor.card)
     }
 
     private func save() -> Bool {

@@ -51,26 +51,24 @@ final class BracketTests: XCTestCase {
         }
     }
 
-    /// 9명(1명 지각 50%) 2코트 4라운드: 앞 두 라운드는 8명이 모두 뛰어야 해서 3경기 연속을 피할 수 없다.
-    /// 누가 쉴지 전부 따져 본 최솟값(7명 · 최대 4경기 · 합계 13번)과 같아야 한다.
+    /// 9명 2코트 4라운드: 한 라운드에 한 명만 쉬므로 3경기 연속을 피할 수 없다.
+    /// 누가 쉴지 전부 따져 본 최솟값(7명 · 최대 4경기 · 합계 12번)과 같아야 한다.
     func testUnavoidableStreaksAreMinimalAndCountedCorrectly() throws {
-        var players = Sample.players(9)
-        players[8].attendance = Attendance(.late, percent: 50)
+        let players = Sample.players(9)
 
         var fewest = Int.max
-        for third in 0..<9 {
-            for fourth in 0..<9 where fourth != third {
-                var streak = [Int](repeating: 0, count: 9), total = 0
-                for resting in [8, 8, third, fourth] {
-                    for p in 0..<9 {
-                        streak[p] = p == resting ? 0 : streak[p] + 1
-                        if streak[p] >= 3 { total += 1 }
-                    }
+        for code in 0..<(9 * 9 * 9 * 9) {
+            let resters = [code % 9, code / 9 % 9, code / 81 % 9, code / 729]
+            var streak = [Int](repeating: 0, count: 9), total = 0
+            for resting in resters {
+                for p in 0..<9 {
+                    streak[p] = p == resting ? 0 : streak[p] + 1
+                    if streak[p] >= 3 { total += 1 }
                 }
-                fewest = min(fewest, total)
             }
+            fewest = min(fewest, total)
         }
-        XCTAssertEqual(fewest, 13)
+        XCTAssertEqual(fewest, 12)
         for seed in UInt64(1)...5 {
             let (_, report) = try make(players, courts: 2, rounds: 4, seed: seed)
             XCTAssertEqual(report.longStreaks, fewest)
@@ -185,25 +183,6 @@ final class BracketTests: XCTestCase {
         XCTAssertEqual(report.consecutiveRests, 0)
     }
 
-    // MARK: 지각 · 조퇴
-
-    func testLateAndEarlyPlayersOnlyPlayWhilePresent() throws {
-        var players = Sample.players(9)
-        players[0].attendance = Attendance(.late, percent: 50)
-        players[1].attendance = Attendance(.leaveEarly, percent: 50)
-        let (schedule, _) = try make(players, courts: 2, rounds: 4)
-        for (i, round) in schedule.rounds.enumerated() {
-            XCTAssertEqual(round.absent, [players[i < 2 ? 0 : 1].id])
-        }
-    }
-
-    func testRoundWithTooFewPresentHasNoMatch() throws {
-        var players = Sample.players(4)
-        players[0].attendance = Attendance(.late, percent: 50)
-        let (schedule, _) = try make(players, courts: 1, rounds: 2)
-        XCTAssertEqual(schedule.rounds.map(\.matches.count), [0, 1])
-    }
-
     // MARK: 손으로 고치기 · 점수 · 공유
 
     func testSwapBetweenCourtAndBench() throws {
@@ -244,7 +223,7 @@ final class BracketTests: XCTestCase {
         12월 28일(월) 19:00 · 중앙코트
 
         [2R] 19:30
-        1코트  서연·하늘 vs 유진·지훈 (6:4)
+        A코트  서연·하늘 vs 유진·지훈 (6:4)
         휴식  수아
         """)
     }

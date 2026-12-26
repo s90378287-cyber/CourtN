@@ -31,25 +31,24 @@ enum SettlementNotice {
         if let base {
             lines.append("💰 1인 \(Formats.won(base))")
         }
-        var groups: [(title: String, amount: Int, names: [String])] = []
+        var guests: [(amount: Int, names: [String])] = []
         var deductions: [String] = []
         for share in result.shares {
-            let title = [share.isGuest ? "게스트" : nil, share.attendance.isPartial ? share.attendance.kind.label : nil]
-                .compactMap { $0 }.joined(separator: "·")
+            let title = share.isGuest ? "게스트" : ""
             if let deduction = share.deductionLabel {
                 let amount = share.refund > 0 ? "\(Formats.won(share.refund)) 돌려받기" : Formats.won(share.amount)
                 deductions.append("· \(share.name) \(amount) (\([title, deduction].filter { !$0.isEmpty }.joined(separator: ", ")))")
                 continue
             }
-            if title.isEmpty || share.amount == base { continue }
-            if let i = groups.firstIndex(where: { $0.title == title && $0.amount == share.amount }) {
-                groups[i].names.append(share.name)
+            if !share.isGuest || share.amount == base { continue }
+            if let i = guests.firstIndex(where: { $0.amount == share.amount }) {
+                guests[i].names.append(share.name)
             } else {
-                groups.append((title, share.amount, [share.name]))
+                guests.append((share.amount, [share.name]))
             }
         }
-        for group in groups {
-            lines.append("· \(group.title) \(Formats.won(group.amount)) (\(group.names.joined(separator: ", ")))")
+        for group in guests {
+            lines.append("· 게스트 \(Formats.won(group.amount)) (\(group.names.joined(separator: ", ")))")
         }
 
         lines += deductions
