@@ -61,6 +61,19 @@ enum LaunchOptions {
         #endif
     }
 
+    /// 사진에서 읽은 것처럼 넣을 줄 (`UITEST_OCR`, 위에서 아래로). 시스템 사진 선택 화면은 UI 테스트로 다루기 어려워 글자 인식 다음부터 검사한다.
+    static var screenshotLines: [OCRLine]? {
+        #if DEBUG
+        guard let text = ProcessInfo.processInfo.environment["UITEST_OCR"], !text.isEmpty else { return nil }
+        let lines = text.components(separatedBy: "\n")
+        return lines.enumerated().map { i, line in
+            OCRLine(text: line, boundingBox: CGRect(x: 0.2, y: 0.9 - 0.8 * Double(i + 1) / Double(lines.count), width: 0.4, height: 0.02))
+        }
+        #else
+        return nil
+        #endif
+    }
+
     /// 시뮬레이터 설정과 상관없이 다크 모드로 켠다
     static var forcesDark: Bool {
         #if DEBUG
