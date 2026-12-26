@@ -24,7 +24,7 @@ final class CourtNUITests: XCTestCase {
         app = XCUIApplication()
     }
 
-    private func launch(sandbox: String, reset: Bool = true, roster: String? = nil, seed: String? = nil, splashSeconds: Int? = nil) {
+    private func launch(sandbox: String, reset: Bool = true, roster: String? = nil, screenshot: String? = nil, seed: String? = nil, splashSeconds: Int? = nil) {
         app.launchArguments = ["-AppleLanguages", "(ko)", "-AppleLocale", "ko_KR"]
         if let splashSeconds {
             app.launchEnvironment["UITEST_SPLASH_SECONDS"] = String(splashSeconds)
@@ -34,6 +34,7 @@ final class CourtNUITests: XCTestCase {
         app.launchEnvironment["UITEST_SANDBOX"] = sandbox
         app.launchEnvironment["UITEST_RESET"] = reset ? "1" : "0"
         app.launchEnvironment["UITEST_ROSTER"] = roster
+        app.launchEnvironment["UITEST_OCR"] = screenshot
         app.launchEnvironment["UITEST_SEED"] = seed
         app.launchEnvironment["UITEST_EXPORT_DIR"] = ProcessInfo.processInfo.environment["UITEST_SCREENSHOT_DIR"]
         app.launch()
@@ -429,6 +430,61 @@ final class CourtNUITests: XCTestCase {
         XCTAssertTrue(element("archive.roster.평일모임").waitForExistence(timeout: 15))
         element("archive.roster.평일모임").tap()
         XCTAssertTrue(waitForLabel(scrolled("roster.count"), containing: "4명"), "명단을 불러오지 못했어요")
+    }
+
+    // MARK: - 사진에서 불러오기: 읽은 이름 고르기 · 고치기 → 담기 → 이미 있는 명단에 더하기 → 못 읽었을 때
+
+    func testScreenshotRoster() throws {
+        let screenshot = "일정\n공지\n대화상대 5\n초대하기\n나 민수\n이서연\n박지훈 테니스 코치\n김코치\n이서언"
+        launch(sandbox: "ocr", screenshot: screenshot)
+        XCTAssertTrue(element("roster.paste").waitForExistence(timeout: 60))
+        element("roster.paste").tap()
+        let summary = element("ocr.summary"), apply = element("ocr.apply"), all = element("ocr.selectAll")
+        XCTAssertTrue(waitForLabel(summary, containing: "5명 읽음 · 5명 선택됨"), "읽은 이름이 안 보여요")
+        XCTAssertEqual(element("ocr.name.0").value as? String, "민수")
+        shot("17-ocr-names")
+
+        // 전체 해제 → 담을 수 없음 → 전체 선택
+        all.tap()
+        XCTAssertTrue(waitForLabel(summary, containing: "0명 선택됨"))
+        XCTAssertFalse(apply.isEnabled)
+        all.tap()
+        XCTAssertTrue(waitForLabel(apply, containing: "선택한 5명 담기"))
+
+        // 한 명 빼고, 한 명 지우고, 한 명 고치기
+        element("ocr.check.1").tap()
+        XCTAssertTrue(waitForLabel(apply, containing: "선택한 4명 담기"))
+        element("ocr.delete.3").tap()
+        XCTAssertTrue(waitForLabel(summary, containing: "4명 읽음 · 3명 선택됨"))
+        type("B", into: element("ocr.name.4"))
+        dismissKeyboard()
+        shot("17b-ocr-edited")
+        apply.tap()
+        XCTAssertTrue(wait { !apply.exists }, "시트가 안 닫혔어요")
+        XCTAssertTrue(waitForLabel(element("roster.count"), containing: "3명"))
+        XCTAssertTrue(element("player.민수").exists)
+        XCTAssertFalse(element("player.이서연").exists)
+
+        // 이미 선수가 있으면 더할지 묻는다. 겹치는 이름은 한 명으로 남는다: 3명 + 이서연 · 김코치 · 이서언
+        scrolled("roster.paste").tap()
+        XCTAssertTrue(apply.waitForExistence(timeout: 20))
+        apply.tap()
+        let merge = app.buttons["지금 명단에 더하기"].firstMatch
+        XCTAssertTrue(merge.waitForExistence(timeout: 15), "더할지 묻지 않아요")
+        merge.tap()
+        XCTAssertTrue(wait { !apply.exists })
+        scrollUp(to: element("roster.count"))
+        XCTAssertTrue(waitForLabel(element("roster.count"), containing: "6명"))
+
+        // 이름이 없는 사진
+        app.terminate()
+        launch(sandbox: "ocr", screenshot: "일정\n공지\n6:47")
+        XCTAssertTrue(element("roster.paste").waitForExistence(timeout: 60))
+        element("roster.paste").tap()
+        XCTAssertTrue(waitForLabel(element("ocr.empty"), containing: "이름을 찾지 못했어요"))
+        XCTAssertTrue(element("roster.pickPhotos").exists)
+        XCTAssertTrue(element("roster.text").exists)
+        shot("17c-ocr-empty")
     }
 
     // MARK: - 다크 모드 화면
