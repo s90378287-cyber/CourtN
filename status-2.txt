@@ -1,0 +1,1 @@
+- 묶음 2: 단위 테스트 skipped · UI 테스트 success · iPhone_17_Pro iOS-26-5 시뮬레이터

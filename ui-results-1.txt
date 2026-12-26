@@ -1,0 +1,45 @@
+testAddPlayersByTouch #1: 489초
+Test Case '-[CourtNUITests.CourtNUITests testAddPlayersByTouch]' started.
+Test Case '-[CourtNUITests.CourtNUITests testAddPlayersByTouch]' passed (431.247 seconds).
+** TEST EXECUTE SUCCEEDED **
+  28초 @46 Wait for com.hanwool.courtn to idle <- Synthesize event
+  12초 @74 Checking existence of `"edit.name" Any` <- Checking `Expect predicate `existsNoRetry == 1` for object "edit.name" Any`
+  11초 @0 Launch com.hanwool.courtn <- Open com.hanwool.courtn
+  9초 @37 Synthesize event <- Check for interrupting elements affecting "roster.add" Button
+  6초 @88 Find the "edit.name" Any <- Tap "edit.name" Any
+testMeetingAndRoster #1: 587초
+Test Case '-[CourtNUITests.CourtNUITests testMeetingAndRoster]' started.
+Test Case '-[CourtNUITests.CourtNUITests testMeetingAndRoster]' passed (539.755 seconds).
+** TEST EXECUTE SUCCEEDED **
+  7초 @5 Setting up automation session <- Launch com.hanwool.courtn
+  6초 @12 Wait for com.hanwool.courtn to idle <- Setting up automation session
+  5초 @296 Checking existence of `"roster.parse" Any` <- Synthesize event
+  5초 @0 Launch com.hanwool.courtn <- Open com.hanwool.courtn
+  4초 @531 Checking existence of `"player.김하늘.skill" Any` <- Synthesize event
+testTypedNamesAndArchive #1: 195초
+Test Case '-[CourtNUITests.CourtNUITests testTypedNamesAndArchive]' started.
+Test Case '-[CourtNUITests.CourtNUITests testTypedNamesAndArchive]' passed (174.071 seconds).
+** TEST EXECUTE SUCCEEDED **
+  4초 @9 Wait for com.hanwool.courtn to idle <- Setting up automation session
+  4초 @4 Setting up automation session <- Launch com.hanwool.courtn
+  4초 @0 Launch com.hanwool.courtn <- Open com.hanwool.courtn
+  3초 @85 Wait for com.hanwool.courtn to idle <- Synthesize event
+  3초 @114 Checking existence of `"meeting.name" Any` <- Checking existence of `"roster.count" Any`
+testDarkMode #1: 175초
+Test Case '-[CourtNUITests.CourtNUITests testDarkMode]' started.
+Test Case '-[CourtNUITests.CourtNUITests testDarkMode]' passed (122.967 seconds).
+** TEST EXECUTE SUCCEEDED **
+  8초 @0 Launch com.hanwool.courtn <- Open com.hanwool.courtn
+  7초 @13 Wait for com.hanwool.courtn to idle <- Setting up automation session
+  5초 @8 Setting up automation session <- Launch com.hanwool.courtn
+  2초 @87 Wait for com.hanwool.courtn to idle <- Find the Target Application 'com.hanwool.courtn'
+  2초 @60 Wait for com.hanwool.courtn to idle <- Synthesize event
+testPersonalExpenses #1: 435초
+Test Case '-[CourtNUITests.CourtNUITests testPersonalExpenses]' started.
+Test Case '-[CourtNUITests.CourtNUITests testPersonalExpenses]' passed (411.760 seconds).
+** TEST EXECUTE SUCCEEDED **
+  4초 @6 Wait for com.hanwool.courtn to idle <- Setting up automation session
+  3초 @3 Setting up automation session <- Launch com.hanwool.courtn
+  3초 @214 Find the "expense.recent.그립" Any <- Tap "expense.recent.그립" Any
+  3초 @0 Launch com.hanwool.courtn <- Open com.hanwool.courtn
+  2초 @81 Wait for com.hanwool.courtn to idle <- Synthesize event

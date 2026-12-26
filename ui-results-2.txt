@@ -1,0 +1,54 @@
+testSplash #1: 391초
+Test Case '-[CourtNUITests.CourtNUITests testSplash]' started.
+Test Case '-[CourtNUITests.CourtNUITests testSplash]' passed (149.850 seconds).
+** TEST EXECUTE SUCCEEDED **
+  23초 @20 Wait for com.hanwool.courtn to idle <- Setting up automation session
+  12초 @0 Launch com.hanwool.courtn <- Open com.hanwool.courtn
+  7초 @13 Setting up automation session <- Launch com.hanwool.courtn
+  5초 @44 Checking existence of `"splash.wordmark" Any` <- Checking `Expect predicate `existsNoRetry == 1` for object "splash.wordmark" Any`
+  4초 @103 Requesting snapshot of accessibility hierarchy for app with pid 17079 <- Find: Descendants matching type Any
+testBracketAndScore #1: 692초
+Test Case '-[CourtNUITests.CourtNUITests testBracketAndScore]' started.
+Test Case '-[CourtNUITests.CourtNUITests testBracketAndScore]' passed (584.489 seconds).
+** TEST EXECUTE SUCCEEDED **
+  14초 @11 Setting up automation session <- Launch com.hanwool.courtn
+  13초 @25 Wait for com.hanwool.courtn to idle <- Setting up automation session
+  11초 @0 Launch com.hanwool.courtn <- Open com.hanwool.courtn
+  6초 @578 Find the "score.1.1" Any <- Checking existence of `"score.1.1" Any`
+  4초 @573 Checking existence of `"scoreA.plus" Button` <- Checking existence of `"scoreA.plus" Button`
+testShareImage #1: 108초
+Test Case '-[CourtNUITests.CourtNUITests testShareImage]' started.
+Test Case '-[CourtNUITests.CourtNUITests testShareImage]' passed (46.419 seconds).
+** TEST EXECUTE SUCCEEDED **
+  7초 @12 Wait for com.hanwool.courtn to idle <- Setting up automation session
+  6초 @6 Setting up automation session <- Launch com.hanwool.courtn
+  6초 @0 Launch com.hanwool.courtn <- Open com.hanwool.courtn
+  4초 @37 Wait for com.hanwool.courtn to idle <- Synthesize event
+  4초 @29 Wait for com.hanwool.courtn to idle <- Synthesize event
+testSettlement #1: 533초
+Test Case '-[CourtNUITests.CourtNUITests testSettlement]' started.
+Test Case '-[CourtNUITests.CourtNUITests testSettlement]' passed (462.301 seconds).
+** TEST EXECUTE SUCCEEDED **
+  13초 @143 Wait for com.hanwool.courtn to idle <- Synthesize event
+  12초 @156 Find the "account.bank" TextField <- Synthesize event
+  7초 @0 Launch com.hanwool.courtn <- Open com.hanwool.courtn
+  6초 @7 Setting up automation session <- Launch com.hanwool.courtn
+  6초 @444 Wait for com.hanwool.courtn to idle <- Setting up automation session
+testNoticeEdit #1: 334초
+Test Case '-[CourtNUITests.CourtNUITests testNoticeEdit]' started.
+Test Case '-[CourtNUITests.CourtNUITests testNoticeEdit]' passed (289.430 seconds).
+** TEST EXECUTE SUCCEEDED **
+  8초 @11 Wait for com.hanwool.courtn to idle <- Setting up automation session
+  7초 @0 Launch com.hanwool.courtn <- Open com.hanwool.courtn
+  4초 @7 Setting up automation session <- Launch com.hanwool.courtn
+  3초 @96 Find the "settle.copy" Button <- Find the "settle.copy" Button
+  3초 @286 Checking existence of `"settle.noticeEdited" Any` <- Find the "settle.notice" StaticText
+testScreenshotRoster #1: 194초
+Test Case '-[CourtNUITests.CourtNUITests testScreenshotRoster]' started.
+Test Case '-[CourtNUITests.CourtNUITests testScreenshotRoster]' passed (167.628 seconds).
+** TEST EXECUTE SUCCEEDED **
+  5초 @9 Wait for com.hanwool.courtn to idle <- Setting up automation session
+  5초 @0 Launch com.hanwool.courtn <- Open com.hanwool.courtn
+  4초 @5 Setting up automation session <- Launch com.hanwool.courtn
+  4초 @156 Wait for com.hanwool.courtn to idle <- Setting up automation session
+  4초 @153 Setting up automation session <- Launch com.hanwool.courtn

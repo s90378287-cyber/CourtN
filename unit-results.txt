@@ -1,0 +1,186 @@
+Test Case '-[CourtNTests.BracketTests testAllFixedPairs]' started.
+Test Case '-[CourtNTests.BracketTests testAllFixedPairs]' passed (0.246 seconds).
+Test Case '-[CourtNTests.BracketTests testBalancedModeKeepsTeamAveragesClose]' started.
+Test Case '-[CourtNTests.BracketTests testBalancedModeKeepsTeamAveragesClose]' passed (1.724 seconds).
+Test Case '-[CourtNTests.BracketTests testBracketText]' started.
+Test Case '-[CourtNTests.BracketTests testBracketText]' passed (0.009 seconds).
+Test Case '-[CourtNTests.BracketTests testEveryPlayerHasExactlyOneSeat]' started.
+Test Case '-[CourtNTests.BracketTests testEveryPlayerHasExactlyOneSeat]' passed (27.973 seconds).
+Test Case '-[CourtNTests.BracketTests testFixedPairsStayTogether]' started.
+Test Case '-[CourtNTests.BracketTests testFixedPairsStayTogether]' passed (23.866 seconds).
+Test Case '-[CourtNTests.BracketTests testLargeMeetingIsFastEnough]' started.
+Test Case '-[CourtNTests.BracketTests testLargeMeetingIsFastEnough]' passed (4.432 seconds).
+Test Case '-[CourtNTests.BracketTests testMixedModeUsesOneManOneWoman]' started.
+Test Case '-[CourtNTests.BracketTests testMixedModeUsesOneManOneWoman]' passed (0.813 seconds).
+Test Case '-[CourtNTests.BracketTests testNeedsFourPlayers]' started.
+Test Case '-[CourtNTests.BracketTests testNeedsFourPlayers]' passed (0.008 seconds).
+Test Case '-[CourtNTests.BracketTests testNoConsecutiveRestNorThreeInARowWhenPossible]' started.
+Test Case '-[CourtNTests.BracketTests testNoConsecutiveRestNorThreeInARowWhenPossible]' passed (12.693 seconds).
+Test Case '-[CourtNTests.BracketTests testNoConsecutiveRestWithFewResters]' started.
+Test Case '-[CourtNTests.BracketTests testNoConsecutiveRestWithFewResters]' passed (4.232 seconds).
+Test Case '-[CourtNTests.BracketTests testPartnersDoNotRepeatWhenAvoidable]' started.
+Test Case '-[CourtNTests.BracketTests testPartnersDoNotRepeatWhenAvoidable]' passed (8.426 seconds).
+Test Case '-[CourtNTests.BracketTests testSameSeedGivesSamePairings]' started.
+Test Case '-[CourtNTests.BracketTests testSameSeedGivesSamePairings]' passed (1.529 seconds).
+Test Case '-[CourtNTests.BracketTests testScoreSummary]' started.
+Test Case '-[CourtNTests.BracketTests testScoreSummary]' passed (0.008 seconds).
+Test Case '-[CourtNTests.BracketTests testSeparatedModeKeepsGendersApart]' started.
+Test Case '-[CourtNTests.BracketTests testSeparatedModeKeepsGendersApart]' passed (1.189 seconds).
+Test Case '-[CourtNTests.BracketTests testSeparatedModeStillLetsMinorityPlay]' started.
+Test Case '-[CourtNTests.BracketTests testSeparatedModeStillLetsMinorityPlay]' passed (0.560 seconds).
+Test Case '-[CourtNTests.BracketTests testSharePagesCoverEveryRoundAndFit]' started.
+Test Case '-[CourtNTests.BracketTests testSharePagesCoverEveryRoundAndFit]' passed (0.006 seconds).
+Test Case '-[CourtNTests.BracketTests testSkillIsIgnoredWhenTurnedOff]' started.
+Test Case '-[CourtNTests.BracketTests testSkillIsIgnoredWhenTurnedOff]' passed (7.273 seconds).
+Test Case '-[CourtNTests.BracketTests testStrongestPairsWithWeakest]' started.
+Test Case '-[CourtNTests.BracketTests testStrongestPairsWithWeakest]' passed (0.014 seconds).
+Test Case '-[CourtNTests.BracketTests testSwapBetweenCourtAndBench]' started.
+Test Case '-[CourtNTests.BracketTests testSwapBetweenCourtAndBench]' passed (0.436 seconds).
+Test Case '-[CourtNTests.BracketTests testUnavoidableStreaksAreMinimalAndCountedCorrectly]' started.
+Test Case '-[CourtNTests.BracketTests testUnavoidableStreaksAreMinimalAndCountedCorrectly]' passed (3.918 seconds).
+	 Executed 20 tests, with 0 failures (0 unexpected) in 99.355 (99.381) seconds
+Test Case '-[CourtNTests.ContrastTests testTextContrast]' started.
+Test Case '-[CourtNTests.ContrastTests testTextContrast]' passed (0.003 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.003 (0.005) seconds
+Test Case '-[CourtNTests.ModelTests testCustomNoticeIsSavedAndOldFilesHaveNone]' started.
+Test Case '-[CourtNTests.ModelTests testCustomNoticeIsSavedAndOldFilesHaveNone]' passed (0.016 seconds).
+Test Case '-[CourtNTests.ModelTests testDamagedFileIsKept]' started.
+Test Case '-[CourtNTests.ModelTests testDamagedFileIsKept]' passed (0.009 seconds).
+Test Case '-[CourtNTests.ModelTests testDisplayNameMatchesProject]' started.
+Test Case '-[CourtNTests.ModelTests testDisplayNameMatchesProject]' passed (0.004 seconds).
+Test Case '-[CourtNTests.ModelTests testFeatureLimits]' started.
+Test Case '-[CourtNTests.ModelTests testFeatureLimits]' passed (0.002 seconds).
+Test Case '-[CourtNTests.ModelTests testFormats]' started.
+Test Case '-[CourtNTests.ModelTests testFormats]' passed (0.002 seconds).
+Test Case '-[CourtNTests.ModelTests testGuideCoversLevelsInOrder]' started.
+Test Case '-[CourtNTests.ModelTests testGuideCoversLevelsInOrder]' passed (0.002 seconds).
+Test Case '-[CourtNTests.ModelTests testMergeKeepsExistingInfo]' started.
+Test Case '-[CourtNTests.ModelTests testMergeKeepsExistingInfo]' passed (0.003 seconds).
+Test Case '-[CourtNTests.ModelTests testNewerVersionIsNotRead]' started.
+Test Case '-[CourtNTests.ModelTests testNewerVersionIsNotRead]' passed (0.003 seconds).
+Test Case '-[CourtNTests.ModelTests testNewMeetingStartsOnTheHour]' started.
+Test Case '-[CourtNTests.ModelTests testNewMeetingStartsOnTheHour]' passed (0.001 seconds).
+Test Case '-[CourtNTests.ModelTests testOldFilesWithAttendanceStillOpen]' started.
+Test Case '-[CourtNTests.ModelTests testOldFilesWithAttendanceStillOpen]' passed (0.019 seconds).
+Test Case '-[CourtNTests.ModelTests testPairingIsAlwaysMutual]' started.
+Test Case '-[CourtNTests.ModelTests testPairingIsAlwaysMutual]' passed (0.002 seconds).
+Test Case '-[CourtNTests.ModelTests testPersonalExpensesAreSavedAndOldFilesHaveNone]' started.
+Test Case '-[CourtNTests.ModelTests testPersonalExpensesAreSavedAndOldFilesHaveNone]' passed (0.014 seconds).
+Test Case '-[CourtNTests.ModelTests testRosterCopyHasNewIDsAndKeepsPairs]' started.
+Test Case '-[CourtNTests.ModelTests testRosterCopyHasNewIDsAndKeepsPairs]' passed (0.007 seconds).
+Test Case '-[CourtNTests.ModelTests testSaveAndLoadRoundTrip]' started.
+Test Case '-[CourtNTests.ModelTests testSaveAndLoadRoundTrip]' passed (0.637 seconds).
+Test Case '-[CourtNTests.ModelTests testSkillOptionIsSavedAndOldFilesDefaultToOn]' started.
+Test Case '-[CourtNTests.ModelTests testSkillOptionIsSavedAndOldFilesDefaultToOn]' passed (0.010 seconds).
+	 Executed 15 tests, with 0 failures (0 unexpected) in 0.729 (0.809) seconds
+Test Case '-[CourtNTests.RecentLabelsTests testEmptyOnFirstLaunch]' started.
+Test Case '-[CourtNTests.RecentLabelsTests testEmptyOnFirstLaunch]' passed (0.020 seconds).
+Test Case '-[CourtNTests.RecentLabelsTests testNewLabelGoesFirstAndOnlyFiveAreKept]' started.
+Test Case '-[CourtNTests.RecentLabelsTests testNewLabelGoesFirstAndOnlyFiveAreKept]' passed (0.048 seconds).
+Test Case '-[CourtNTests.RecentLabelsTests testSameLabelMovesToFrontWithoutDuplicate]' started.
+Test Case '-[CourtNTests.RecentLabelsTests testSameLabelMovesToFrontWithoutDuplicate]' passed (0.014 seconds).
+Test Case '-[CourtNTests.RecentLabelsTests testSuggestionsFollowInput]' started.
+Test Case '-[CourtNTests.RecentLabelsTests testSuggestionsFollowInput]' passed (0.003 seconds).
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.086 (0.166) seconds
+Test Case '-[CourtNTests.RosterOCRTests testNamesFromRenderedScreenshot]' started.
+Test Case '-[CourtNTests.RosterOCRTests testNamesFromRenderedScreenshot]' passed (9.445 seconds).
+Test Case '-[CourtNTests.RosterOCRTests testNotAnImageThrows]' started.
+Test Case '-[CourtNTests.RosterOCRTests testNotAnImageThrows]' passed (0.006 seconds).
+	 Executed 2 tests, with 0 failures (0 unexpected) in 9.451 (9.454) seconds
+Test Case '-[CourtNTests.RosterParserTests testBulletsAndLooseInfo]' started.
+Test Case '-[CourtNTests.RosterParserTests testBulletsAndLooseInfo]' passed (0.007 seconds).
+Test Case '-[CourtNTests.RosterParserTests testChatMessageContainingList]' started.
+Test Case '-[CourtNTests.RosterParserTests testChatMessageContainingList]' passed (0.003 seconds).
+Test Case '-[CourtNTests.RosterParserTests testChatReplies]' started.
+Test Case '-[CourtNTests.RosterParserTests testChatReplies]' passed (0.003 seconds).
+Test Case '-[CourtNTests.RosterParserTests testCommaListWithInfoInParentheses]' started.
+Test Case '-[CourtNTests.RosterParserTests testCommaListWithInfoInParentheses]' passed (0.003 seconds).
+Test Case '-[CourtNTests.RosterParserTests testCommaSeparatedInfoBelongsToPreviousName]' started.
+Test Case '-[CourtNTests.RosterParserTests testCommaSeparatedInfoBelongsToPreviousName]' passed (0.034 seconds).
+Test Case '-[CourtNTests.RosterParserTests testCommaSlashAndSpaceSeparatedNames]' started.
+Test Case '-[CourtNTests.RosterParserTests testCommaSlashAndSpaceSeparatedNames]' passed (0.005 seconds).
+Test Case '-[CourtNTests.RosterParserTests testDuplicateNamesAreMerged]' started.
+Test Case '-[CourtNTests.RosterParserTests testDuplicateNamesAreMerged]' passed (0.003 seconds).
+Test Case '-[CourtNTests.RosterParserTests testHeaderAndEmptySlotsAreNotPlayers]' started.
+Test Case '-[CourtNTests.RosterParserTests testHeaderAndEmptySlotsAreNotPlayers]' passed (0.006 seconds).
+Test Case '-[CourtNTests.RosterParserTests testNumberedLineUsesFirstWordAsName]' started.
+Test Case '-[CourtNTests.RosterParserTests testNumberedLineUsesFirstWordAsName]' passed (0.004 seconds).
+Test Case '-[CourtNTests.RosterParserTests testNumberedListWithInfo]' started.
+Test Case '-[CourtNTests.RosterParserTests testNumberedListWithInfo]' passed (0.003 seconds).
+Test Case '-[CourtNTests.RosterParserTests testNumberMarkVariants]' started.
+Test Case '-[CourtNTests.RosterParserTests testNumberMarkVariants]' passed (0.005 seconds).
+Test Case '-[CourtNTests.RosterParserTests testOddInputs]' started.
+Test Case '-[CourtNTests.RosterParserTests testOddInputs]' passed (0.003 seconds).
+Test Case '-[CourtNTests.RosterParserTests testPairsAndCompanions]' started.
+Test Case '-[CourtNTests.RosterParserTests testPairsAndCompanions]' passed (0.003 seconds).
+Test Case '-[CourtNTests.RosterParserTests testPlaceholderExample]' started.
+Test Case '-[CourtNTests.RosterParserTests testPlaceholderExample]' passed (0.003 seconds).
+Test Case '-[CourtNTests.RosterParserTests testSections]' started.
+Test Case '-[CourtNTests.RosterParserTests testSections]' passed (0.003 seconds).
+Test Case '-[CourtNTests.RosterParserTests testTitleAboveUnnumberedList]' started.
+Test Case '-[CourtNTests.RosterParserTests testTitleAboveUnnumberedList]' passed (0.003 seconds).
+Test Case '-[CourtNTests.RosterParserTests testUnnamedGuestsAreNumbered]' started.
+Test Case '-[CourtNTests.RosterParserTests testUnnamedGuestsAreNumbered]' passed (0.003 seconds).
+	 Executed 17 tests, with 0 failures (0 unexpected) in 0.095 (0.300) seconds
+Test Case '-[CourtNTests.ScreenshotNameExtractorTests testBadgesBeforeNameAreRemoved]' started.
+Test Case '-[CourtNTests.ScreenshotNameExtractorTests testBadgesBeforeNameAreRemoved]' passed (0.127 seconds).
+Test Case '-[CourtNTests.ScreenshotNameExtractorTests testLongNicknamesAndShortNamesAreKept]' started.
+Test Case '-[CourtNTests.ScreenshotNameExtractorTests testLongNicknamesAndShortNamesAreKept]' passed (0.003 seconds).
+Test Case '-[CourtNTests.ScreenshotNameExtractorTests testMenuWordsWithoutHeaderAreRemoved]' started.
+Test Case '-[CourtNTests.ScreenshotNameExtractorTests testMenuWordsWithoutHeaderAreRemoved]' passed (0.004 seconds).
+Test Case '-[CourtNTests.ScreenshotNameExtractorTests testMisreadPiecesAreRemoved]' started.
+Test Case '-[CourtNTests.ScreenshotNameExtractorTests testMisreadPiecesAreRemoved]' passed (0.003 seconds).
+Test Case '-[CourtNTests.ScreenshotNameExtractorTests testPagesAreMergedInOrderWithoutDuplicates]' started.
+Test Case '-[CourtNTests.ScreenshotNameExtractorTests testPagesAreMergedInOrderWithoutDuplicates]' passed (0.004 seconds).
+Test Case '-[CourtNTests.ScreenshotNameExtractorTests testPlainListWithoutHeader]' started.
+Test Case '-[CourtNTests.ScreenshotNameExtractorTests testPlainListWithoutHeader]' passed (0.003 seconds).
+Test Case '-[CourtNTests.ScreenshotNameExtractorTests testStatusBarAndMenuAboveHeaderAreRemoved]' started.
+Test Case '-[CourtNTests.ScreenshotNameExtractorTests testStatusBarAndMenuAboveHeaderAreRemoved]' passed (0.003 seconds).
+Test Case '-[CourtNTests.ScreenshotNameExtractorTests testUniqueNamesAfterEditing]' started.
+Test Case '-[CourtNTests.ScreenshotNameExtractorTests testUniqueNamesAfterEditing]' passed (0.003 seconds).
+	 Executed 8 tests, with 0 failures (0 unexpected) in 0.150 (0.160) seconds
+Test Case '-[CourtNTests.SettlementTests testCollectedNeverFallsShort]' started.
+Test Case '-[CourtNTests.SettlementTests testCollectedNeverFallsShort]' passed (0.096 seconds).
+Test Case '-[CourtNTests.SettlementTests testCustomNoticeIsKeptUntilReset]' started.
+Test Case '-[CourtNTests.SettlementTests testCustomNoticeIsKeptUntilReset]' passed (0.014 seconds).
+Test Case '-[CourtNTests.SettlementTests testEmptyAndZero]' started.
+Test Case '-[CourtNTests.SettlementTests testEmptyAndZero]' passed (0.002 seconds).
+Test Case '-[CourtNTests.SettlementTests testEvenSplit]' started.
+Test Case '-[CourtNTests.SettlementTests testEvenSplit]' passed (0.002 seconds).
+Test Case '-[CourtNTests.SettlementTests testExactAmountsAreNotRoundedUp]' started.
+Test Case '-[CourtNTests.SettlementTests testExactAmountsAreNotRoundedUp]' passed (0.018 seconds).
+Test Case '-[CourtNTests.SettlementTests testExpenseOfRemovedPlayerIsIgnored]' started.
+Test Case '-[CourtNTests.SettlementTests testExpenseOfRemovedPlayerIsIgnored]' passed (0.002 seconds).
+Test Case '-[CourtNTests.SettlementTests testGuestSurchargeLowersOthers]' started.
+Test Case '-[CourtNTests.SettlementTests testGuestSurchargeLowersOthers]' passed (0.002 seconds).
+Test Case '-[CourtNTests.SettlementTests testManySpendersWithGuest]' started.
+Test Case '-[CourtNTests.SettlementTests testManySpendersWithGuest]' passed (0.003 seconds).
+Test Case '-[CourtNTests.SettlementTests testNoPersonalExpenseChangesNothing]' started.
+Test Case '-[CourtNTests.SettlementTests testNoPersonalExpenseChangesNothing]' passed (0.003 seconds).
+Test Case '-[CourtNTests.SettlementTests testNoticeShowsPersonalExpenses]' started.
+Test Case '-[CourtNTests.SettlementTests testNoticeShowsPersonalExpenses]' passed (0.003 seconds).
+Test Case '-[CourtNTests.SettlementTests testNoticeText]' started.
+Test Case '-[CourtNTests.SettlementTests testNoticeText]' passed (0.002 seconds).
+Test Case '-[CourtNTests.SettlementTests testPersonalExpenseIsDeductedFromSpender]' started.
+Test Case '-[CourtNTests.SettlementTests testPersonalExpenseIsDeductedFromSpender]' passed (0.002 seconds).
+Test Case '-[CourtNTests.SettlementTests testPersonalExpenseRounding]' started.
+Test Case '-[CourtNTests.SettlementTests testPersonalExpenseRounding]' passed (0.002 seconds).
+Test Case '-[CourtNTests.SettlementTests testPersonalExpensesNeverFallShort]' started.
+Test Case '-[CourtNTests.SettlementTests testPersonalExpensesNeverFallShort]' passed (0.071 seconds).
+Test Case '-[CourtNTests.SettlementTests testRoundingUnits]' started.
+Test Case '-[CourtNTests.SettlementTests testRoundingUnits]' passed (0.003 seconds).
+Test Case '-[CourtNTests.SettlementTests testSpenderGetsRefundWhenExpenseExceedsShare]' started.
+Test Case '-[CourtNTests.SettlementTests testSpenderGetsRefundWhenExpenseExceedsShare]' passed (0.333 seconds).
+Test Case '-[CourtNTests.SettlementTests testSurchargeLargerThanCostLeavesMembersAtZero]' started.
+Test Case '-[CourtNTests.SettlementTests testSurchargeLargerThanCostLeavesMembersAtZero]' passed (0.002 seconds).
+Test Case '-[CourtNTests.SettlementTests testUnpaidCount]' started.
+Test Case '-[CourtNTests.SettlementTests testUnpaidCount]' passed (0.002 seconds).
+	 Executed 18 tests, with 0 failures (0 unexpected) in 0.563 (1.852) seconds
+Test Case '-[CourtNTests.SplashTimingTests testDisappearsInTime]' started.
+Test Case '-[CourtNTests.SplashTimingTests testDisappearsInTime]' passed (0.003 seconds).
+Test Case '-[CourtNTests.SplashTimingTests testSkipArgument]' started.
+Test Case '-[CourtNTests.SplashTimingTests testSkipArgument]' passed (0.002 seconds).
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.005 (0.010) seconds
+	 Executed 87 tests, with 0 failures (0 unexpected) in 110.438 (112.178) seconds
+	 Executed 87 tests, with 0 failures (0 unexpected) in 110.438 (112.189) seconds
+** TEST EXECUTE SUCCEEDED **
