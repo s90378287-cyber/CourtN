@@ -13,8 +13,12 @@ struct BracketShareImage: View {
         SharePageLayout(format: format, roundCount: schedule.rounds.count, courts: schedule.rounds.map(\.matches.count).max() ?? 1)
     }
 
-    private let ink = Color(hex: 0x16241D)
-    private let muted = Color(hex: 0x5B6B62)
+    private let ink = Color(hex: 0x16241F)
+    private let court = Color(hex: 0x123B36)
+    private let cream = Color(hex: 0xF5F0E1)
+    private let sage = Color(hex: 0xA9CDB8)
+    private let teal = Color(hex: 0x3E8E7E)
+    private let muted = Color(hex: 0x5E6E66)
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -28,7 +32,7 @@ struct BracketShareImage: View {
         }
         .padding(SharePageLayout.margin)
         .frame(width: format.width, height: format.height, alignment: .top)
-        .background(Color(hex: 0xF5F8F3))
+        .background(Color(hex: 0xF5F4F0))
         .environment(\.colorScheme, .light)
         .environment(\.dynamicTypeSize, .large)
     }
@@ -38,25 +42,25 @@ struct BracketShareImage: View {
             VStack(alignment: .leading, spacing: 10) {
                 Text(meeting.displayName)
                     .font(.system(size: 58, weight: .heavy))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(cream)
                     .lineLimit(1)
                     .minimumScaleFactor(0.5)
                 Text(subtitle)
                     .font(.system(size: 30, weight: .medium))
-                    .foregroundStyle(.white.opacity(0.85))
+                    .foregroundStyle(cream.opacity(0.85))
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
             }
             Spacer(minLength: 0)
             Circle()
-                .fill(CNColor.ball)
-                .overlay { BallSeam().stroke(.white, lineWidth: 6).clipShape(Circle()) }
+                .fill(sage)
+                .overlay { BallSeam().stroke(cream, lineWidth: 6).clipShape(Circle()) }
                 .frame(width: 92, height: 92)
         }
         .padding(.horizontal, 36)
         .frame(maxWidth: .infinity)
         .frame(height: SharePageLayout.headerHeight - 30)
-        .background(CNColor.court, in: RoundedRectangle(cornerRadius: 32))
+        .background(court, in: RoundedRectangle(cornerRadius: 32))
     }
 
     private var subtitle: String {
@@ -69,7 +73,7 @@ struct BracketShareImage: View {
     private func roundBlock(_ round: Round) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 14) {
-                Text("\(round.number)R").font(.system(size: 28, weight: .heavy)).foregroundStyle(CNColor.court)
+                Text("\(round.number)R").font(.system(size: 28, weight: .heavy)).foregroundStyle(court)
                 Text(BracketText.startTime(of: round, meeting: meeting, schedule: schedule))
                     .font(.system(size: 25, weight: .medium).monospacedDigit())
                     .foregroundStyle(muted)
@@ -106,7 +110,7 @@ struct BracketShareImage: View {
         return HStack(spacing: 8) {
             team(match.teamA, size: size, won: match.hasScore && match.scoreA! > match.scoreB!)
             VStack(spacing: 4) {
-                Text("\(match.court)코트").font(.system(size: 19, weight: .bold)).foregroundStyle(CNColor.court)
+                Text(Formats.court(match.court)).font(.system(size: 19, weight: .bold)).foregroundStyle(teal)
                 Text(match.hasScore ? "\(match.scoreA!):\(match.scoreB!)" : "VS")
                     .font(.system(size: match.hasScore ? size * 0.9 : 22, weight: .heavy).monospacedDigit())
                     .foregroundStyle(match.hasScore ? ink : muted)
@@ -118,7 +122,7 @@ struct BracketShareImage: View {
         .frame(maxWidth: .infinity)
         .frame(height: layout.cellHeight)
         .background(.white, in: RoundedRectangle(cornerRadius: 22))
-        .overlay(RoundedRectangle(cornerRadius: 22).strokeBorder(Color(hex: 0xDFE7DB), lineWidth: 2))
+        .overlay(RoundedRectangle(cornerRadius: 22).strokeBorder(Color(hex: 0xE4E3DC), lineWidth: 2))
     }
 
     private func team(_ ids: [UUID], size: Double, won: Bool) -> some View {
@@ -132,7 +136,7 @@ struct BracketShareImage: View {
         }
         .padding(.vertical, 6)
         .frame(maxWidth: .infinity)
-        .background(won ? CNColor.ball.opacity(0.55) : .clear, in: RoundedRectangle(cornerRadius: 14))
+        .background(won ? sage.opacity(0.5) : .clear, in: RoundedRectangle(cornerRadius: 14))
     }
 
     private var footer: some View {

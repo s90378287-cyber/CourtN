@@ -12,8 +12,10 @@ struct MeetingView: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(spacing: CNSpace.l) {
-                    rosterCard
+                VStack(spacing: CNSpace.m) {
+                    MeetingHero()
+                    roster
+                    addButtons.padding(.bottom, CNSpace.xs)
                     MeetingInfoCard()
                     if !store.meeting.players.isEmpty {
                         Button("대진표 만들러 가기", action: openBracket)
@@ -22,13 +24,11 @@ struct MeetingView: View {
                 }
                 .padding(CNSpace.l)
             }
-            .cnScreen()
-            .navigationTitle("오늘 모임")
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button { sheet = .archive } label: { Label("모임 보관함", systemImage: "archivebox") }
-                        .accessibilityIdentifier("meeting.archive")
-                }
+            .cnTabScreen("오늘 모임") {
+                Button("보관함") { sheet = .archive }
+                    .buttonStyle(CNHeaderButtonStyle())
+                    .accessibilityLabel("모임 보관함")
+                    .accessibilityIdentifier("meeting.archive")
             }
             .sheet(item: $sheet) { sheet in
                 switch sheet {
@@ -48,64 +48,76 @@ struct MeetingView: View {
         }
     }
 
-    private var rosterCard: some View {
+    @ViewBuilder private var roster: some View {
         let players = store.meeting.players
-        return CNCard {
-            if players.isEmpty {
+        if players.isEmpty {
+            CNCard {
                 VStack(spacing: CNSpace.s) {
-                    Image(systemName: "person.badge.plus").font(.system(size: 34)).foregroundStyle(CNColor.accent)
-                    Text("오늘 나온 선수를 추가해 주세요").font(.title3.bold()).foregroundStyle(CNColor.text)
-                    Text("이름만 적고 나머지는 눌러서 골라요.").font(.subheadline).foregroundStyle(CNColor.subtext)
+                    Text("오늘 나온 선수를 추가해 주세요").font(CNFont.extra(18, .title3)).foregroundStyle(CNColor.text)
+                    Text("이름만 적고 나머지는 눌러서 골라요.").font(CNFont.semi(14, .subheadline)).foregroundStyle(CNColor.subtext)
                 }
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, CNSpace.s)
-            } else {
-                HStack {
-                    Text("선수 \(players.count)명")
-                        .font(.headline)
-                        .foregroundStyle(CNColor.text)
-                        .accessibilityIdentifier("roster.count")
-                    Text(summary(players)).font(.footnote).foregroundStyle(CNColor.subtext)
-                    Spacer()
-                    Button {
-                        rosterName = store.meeting.name
-                        asksRosterName = true
-                    } label: { Label("명단 저장", systemImage: "square.and.arrow.down").font(.footnote.weight(.semibold)) }
-                        .accessibilityIdentifier("roster.save")
+            }
+        } else {
+            together(players)
+            HStack {
+                Text(summary(players)).font(CNFont.semi(13, .footnote)).foregroundStyle(CNColor.subtext)
+                Spacer()
+                Button {
+                    rosterName = store.meeting.name
+                    asksRosterName = true
+                } label: {
+                    Label("명단 저장", systemImage: "square.and.arrow.down")
+                        .font(CNFont.semi(13, .footnote))
+                        .foregroundStyle(CNColor.teal)
+                        .frame(minHeight: 32)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("roster.save")
+            }
+            ForEach(players) { player in
+                CNCard { PlayerRow(player: player, edit: { sheet = .edit(player) }) }
+            }
+        }
+    }
+
+    /// 이름 아바타를 나란히. 아래 선수 카드에 같은 이름이 있어 VoiceOver 에서는 건너뛴다.
+    private func together(_ players: [Player]) -> some View {
+        VStack(alignment: .leading, spacing: CNSpace.s) {
+            HStack(alignment: .firstTextBaseline) {
+                Text("함께 치는 사람").font(CNFont.extra(15, .headline)).foregroundStyle(CNColor.text)
+                Spacer()
+                Text("\(players.count)명 모두 참석")
+                    .font(CNFont.semi(12, .caption))
+                    .foregroundStyle(CNColor.subtext)
+                    .accessibilityIdentifier("roster.count")
+            }
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 10) {
+                    ForEach(Array(players.enumerated()), id: \.element.id) { index, player in CNAvatar(name: player.name, index: index) }
                 }
             }
-            addButtons
-            ForEach(players) { player in
-                Divider()
-                PlayerRow(player: player, edit: { sheet = .edit(player) })
-            }
+            .accessibilityHidden(true)
         }
+        .padding(.top, CNSpace.xs)
     }
 
-    /// 직접 추가가 기본, 명단 복붙과 저장된 명단은 작은 보조 버튼
+    /// 직접 추가가 기본, 명단 복붙과 저장된 명단은 보조 버튼
     private var addButtons: some View {
-        VStack(spacing: CNSpace.xs) {
+        VStack(spacing: CNSpace.s) {
             Button { sheet = .add } label: { Label("선수 추가", systemImage: "plus") }
-                .buttonStyle(CNPrimaryButtonStyle())
+                .buttonStyle(CNPrimaryButtonStyle(height: 44))
                 .accessibilityIdentifier("roster.add")
             HStack(spacing: CNSpace.s) {
-                helperButton("명단 복붙", icon: "doc.on.clipboard", identifier: "roster.paste") { sheet = .paste }
-                Divider().frame(height: 14)
-                helperButton("저장된 명단", icon: "archivebox", identifier: "roster.load") { sheet = .archive }
+                Button("명단 복붙") { sheet = .paste }
+                    .accessibilityIdentifier("roster.paste")
+                Button("저장된 명단") { sheet = .archive }
+                    .accessibilityIdentifier("roster.load")
             }
+            .buttonStyle(CNSecondaryButtonStyle())
         }
-    }
-
-    private func helperButton(_ title: String, icon: String, identifier: String, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Label(title, systemImage: icon)
-                .font(.footnote.weight(.semibold))
-                .foregroundStyle(CNColor.accent)
-                .frame(maxWidth: .infinity, minHeight: 44)
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityIdentifier(identifier)
     }
 
     private func summary(_ players: [Player]) -> String {
@@ -113,6 +125,25 @@ struct MeetingView: View {
         let women = players.filter { $0.gender == .female }.count
         let unknown = players.count - men - women
         return "남 \(men) · 여 \(women)" + (unknown > 0 ? " · 미정 \(unknown)" : "")
+    }
+}
+
+private struct MeetingHero: View {
+    @Environment(CourtStore.self) private var store
+
+    var body: some View {
+        let meeting = store.meeting
+        CNHero(title: Formats.day(meeting.date), titleIdentifier: "meeting.hero") {
+            CNHeroBadge(text: meeting.name.isEmpty ? "오늘 모임" : meeting.name)
+        } info: {
+            Text(info(meeting)).font(CNFont.semi(10, .caption2)).foregroundStyle(CNColor.onCourtSub)
+        }
+    }
+
+    private func info(_ meeting: Meeting) -> String {
+        var parts = meeting.courtName.isEmpty ? [] : [meeting.courtName]
+        parts += ["\(meeting.players.count)명", Formats.spokenTime(meeting.date), "코트 \(meeting.courtCount)면", Formats.duration(meeting.totalMinutes)]
+        return parts.joined(separator: " · ")
     }
 }
 
@@ -159,7 +190,7 @@ private struct MeetingInfoCard: View {
                 ) { store.meeting.totalMinutes += $0 * 30 }
             }
             SkillOptionRow()
-            Divider()
+            Divider().overlay(CNColor.border)
             CNRow(title: "코트비") { CNWonField(value: $store.meeting.courtFee, identifier: "meeting.courtFee") }
             CNRow(title: "캔볼비") { CNWonField(value: $store.meeting.ballFee, identifier: "meeting.ballFee") }
             CNRow(title: "기타 비용") { CNWonField(value: $store.meeting.otherFee, identifier: "meeting.otherFee") }
@@ -170,7 +201,7 @@ private struct MeetingInfoCard: View {
         CNRow(title: title) {
             TextField(prompt, text: text)
                 .multilineTextAlignment(.trailing)
-                .font(.body.weight(.semibold))
+                .font(CNFont.semi(15, .body))
                 .foregroundStyle(CNColor.text)
                 .submitLabel(.done)
                 .accessibilityIdentifier(identifier)

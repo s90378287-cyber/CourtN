@@ -15,7 +15,7 @@ struct BracketReport: Equatable {
     var brokenPairs = 0
     /// 혼복 · 남복/여복 모드에서 성별 조합이 어긋난 경기 수
     var genderMismatches = 0
-    /// 끝까지 참석한 선수들의 최소 · 최대 경기 수
+    /// 선수들의 최소 · 최대 경기 수
     var fewestGames = 0
     var mostGames = 0
     /// 두 팀 실력 평균 차이의 평균
@@ -28,22 +28,19 @@ struct BracketReport: Equatable {
         var longStreakIDs: Set<UUID> = []
         var pairsSeen: Set<Set<UUID>> = []
         var gaps: [Double] = []
-        var absentOnce: Set<UUID> = []
         let byID = Dictionary(players.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
         func genderCode(_ id: UUID) -> Int {
             switch byID[id]?.gender ?? .unknown { case .male: 0; case .female: 1; case .unknown: 2 }
         }
 
         for round in schedule.rounds {
-            absentOnce.formUnion(round.absent)
-            // 코트에 4명이 안 모인 라운드(지각 등)는 모두 기다리는 시간이라 세지 않는다
+            // 경기가 없는 라운드(예전 저장 파일)는 세지 않는다
             guard !round.matches.isEmpty else { continue }
             for id in round.resting {
                 restStreak[id, default: 0] += 1
                 playStreak[id] = 0
                 if restStreak[id]! >= 2 { consecutiveRests += 1 }
             }
-            for id in round.absent { restStreak[id] = 0; playStreak[id] = 0 }
             for match in round.matches {
                 for id in match.playerIDs {
                     games[id, default: 0] += 1
@@ -69,18 +66,17 @@ struct BracketReport: Equatable {
                 }
             }
             let teams = Set(round.matches.flatMap { [Set($0.teamA), Set($0.teamB)] })
-            let resting = Set(round.resting), absent = Set(round.absent)
+            let resting = Set(round.resting)
             for player in players {
-                guard let mate = player.partnerID, player.id.uuidString < mate.uuidString,
-                      !absent.contains(player.id), !absent.contains(mate) else { continue }
+                guard let mate = player.partnerID, player.id.uuidString < mate.uuidString else { continue }
                 let bothRest = resting.contains(player.id) && resting.contains(mate)
                 if !bothRest, !teams.contains([player.id, mate]) { brokenPairs += 1 }
             }
         }
         longStreakPlayers = longStreakIDs.count
-        let fullTime = schedule.playerIDs.filter { !absentOnce.contains($0) }.map { games[$0] ?? 0 }
-        fewestGames = fullTime.min() ?? 0
-        mostGames = fullTime.max() ?? 0
+        let counts = schedule.playerIDs.map { games[$0] ?? 0 }
+        fewestGames = counts.min() ?? 0
+        mostGames = counts.max() ?? 0
         averageSkillGap = gaps.isEmpty ? 0 : gaps.reduce(0, +) / Double(gaps.count)
         largestSkillGap = gaps.max() ?? 0
     }

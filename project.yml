@@ -34,6 +34,8 @@ targets:
           UIColorName: LaunchBackground
         UIAppFonts:
           - Pretendard-SemiBold.otf
+          - Pretendard-ExtraBold.otf
+          - Pretendard-Black.otf
           - Poppins-Medium.ttf
         UIApplicationSceneManifest:
           UIApplicationSupportsMultipleScenes: false

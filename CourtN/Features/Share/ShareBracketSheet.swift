@@ -30,7 +30,7 @@ struct ShareBracketSheet: View {
                 .tabViewStyle(.page(indexDisplayMode: images.count > 1 ? .always : .never))
                 .indexViewStyle(.page(backgroundDisplayMode: .always))
                 if let message {
-                    Text(message).font(.footnote.weight(.semibold)).foregroundStyle(CNColor.accent).accessibilityIdentifier("share.message")
+                    Text(message).font(CNFont.semi(13, .footnote)).foregroundStyle(CNColor.court).accessibilityIdentifier("share.message")
                 }
                 HStack(spacing: CNSpace.s) {
                     Button { Task { await save() } } label: { Label("사진에 저장", systemImage: "square.and.arrow.down") }
@@ -43,7 +43,7 @@ struct ShareBracketSheet: View {
                 .disabled(images.isEmpty)
             }
             .padding(CNSpace.l)
-            .background(CNColor.background.ignoresSafeArea())
+            .background(CNColor.paper.ignoresSafeArea())
             .navigationTitle("대진표 이미지")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("닫기") { dismiss() } } }

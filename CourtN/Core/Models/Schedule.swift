@@ -65,12 +65,26 @@ struct Round: Identifiable, Codable, Equatable {
     /// 1부터
     var number: Int
     var matches: [Match]
-    /// 코트에 있지만 이번 라운드에 쉬는 선수
+    /// 이번 라운드에 쉬는 선수
     var resting: [UUID]
-    /// 지각 · 조퇴로 아직/이미 없는 선수
-    var absent: [UUID] = []
 
-    var playerIDs: [UUID] { matches.flatMap(\.playerIDs) + resting + absent }
+    var playerIDs: [UUID] { matches.flatMap(\.playerIDs) + resting }
+}
+
+extension Round {
+    private enum OldKeys: String, CodingKey { case absent }
+
+    /// 지각 · 조퇴가 있던 때의 저장 파일은 늦거나 먼저 간 선수를 `absent` 에 따로 적었다. 빠지는 선수가 없게 휴식으로 읽는다.
+    init(from decoder: Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        let absent = try decoder.container(keyedBy: OldKeys.self).decodeIfPresent([UUID].self, forKey: .absent) ?? []
+        self.init(
+            id: try values.decode(UUID.self, forKey: .id),
+            number: try values.decode(Int.self, forKey: .number),
+            matches: try values.decode([Match].self, forKey: .matches),
+            resting: try values.decode([UUID].self, forKey: .resting) + absent
+        )
+    }
 }
 
 struct Schedule: Codable, Equatable {
@@ -93,7 +107,6 @@ struct Schedule: Codable, Equatable {
             rounds[r].matches[m].teamB = exchange(rounds[r].matches[m].teamB)
         }
         rounds[r].resting = exchange(rounds[r].resting)
-        rounds[r].absent = exchange(rounds[r].absent)
         return true
     }
 

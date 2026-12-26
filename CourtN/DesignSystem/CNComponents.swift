@@ -8,7 +8,7 @@ struct CNCard<Content: View>: View {
     var body: some View {
         VStack(alignment: .leading, spacing: CNSpace.m) {
             if let title {
-                Text(title).font(.headline).foregroundStyle(CNColor.text)
+                Text(title).font(CNFont.extra(15, .headline)).foregroundStyle(CNColor.text)
             }
             content
         }
@@ -19,37 +19,105 @@ struct CNCard<Content: View>: View {
     }
 }
 
+/// 딥 파인 히어로 카드. 오늘 모임과 정산이 같은 모양 · 같은 높이를 쓴다. 장식 없이 글자만 넣는다.
+struct CNHero<Top: View, Info: View>: View {
+    let title: String
+    var titleIdentifier = ""
+    @ViewBuilder var top: Top
+    @ViewBuilder var info: Info
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: CNSpace.xs) {
+            HStack(spacing: CNSpace.s) { top }
+                .frame(maxWidth: .infinity, minHeight: 22, alignment: .leading)
+            Text(title)
+                .font(CNFont.black(28).monospacedDigit())
+                .foregroundStyle(CNColor.onCourt)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+                .accessibilityIdentifier(titleIdentifier)
+            info
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+                .frame(minHeight: 15)
+        }
+        .padding(.horizontal, 20)
+        .padding(.vertical, CNSpace.m)
+        .frame(maxWidth: .infinity, minHeight: 108, alignment: .leading)
+        .background(CNColor.court, in: RoundedRectangle(cornerRadius: CNRadius.hero))
+    }
+}
+
+/// 히어로 위 작은 배지
+struct CNHeroBadge: View {
+    let text: String
+
+    var body: some View {
+        Text(text)
+            .font(CNFont.extra(11, .caption2))
+            .foregroundStyle(CNColor.court)
+            .lineLimit(1)
+            .padding(.horizontal, 9)
+            .padding(.vertical, 4)
+            .background(CNColor.sage, in: Capsule())
+    }
+}
+
+/// 이름이 통째로 들어간 원. 글자 크기는 세 글자 이름에 맞춰 고정하고, 두 글자여도 키우지 않는다.
+struct CNAvatar: View {
+    let name: String
+    /// 명단에서의 순서. 여섯 톤을 차례로 쓴다
+    let index: Int
+    var diameter: CGFloat = 40
+
+    var body: some View {
+        Text(name)
+            .font(.system(size: diameter * 0.30, weight: .semibold))
+            .foregroundStyle(CNColor.onAvatar)
+            .lineLimit(1)
+            .minimumScaleFactor(0.8)
+            .padding(.horizontal, 2)
+            .frame(width: diameter, height: diameter)
+            .background(CNColor.avatars[index % CNColor.avatars.count], in: Circle())
+    }
+}
+
+/// 딥 파인 알약
 struct CNPrimaryButtonStyle: ButtonStyle {
     @Environment(\.isEnabled) private var isEnabled
+    var height: CGFloat = 48
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.headline)
-            .frame(maxWidth: .infinity, minHeight: 50)
-            .foregroundStyle(isEnabled ? CNColor.onBall : CNColor.subtext)
-            .background(isEnabled ? CNColor.ball : CNColor.field, in: RoundedRectangle(cornerRadius: CNRadius.field))
+            .font(CNFont.extra(15))
+            .frame(maxWidth: .infinity, minHeight: height)
+            .foregroundStyle(isEnabled ? CNColor.onCourt : CNColor.subtext)
+            .background(isEnabled ? CNColor.court : CNColor.field, in: Capsule())
+            .contentShape(Capsule())
             .opacity(configuration.isPressed ? 0.75 : 1)
     }
 }
 
+/// 민트 알약
 struct CNSecondaryButtonStyle: ButtonStyle {
     @Environment(\.isEnabled) private var isEnabled
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.subheadline.weight(.semibold))
+            .font(CNFont.semi(14, .subheadline))
             .lineLimit(1)
             .minimumScaleFactor(0.8)
             .frame(maxWidth: .infinity, minHeight: 44)
-            .foregroundStyle(isEnabled ? CNColor.accent : CNColor.subtext)
-            .background(CNColor.field, in: RoundedRectangle(cornerRadius: CNRadius.field))
+            .foregroundStyle(isEnabled ? CNColor.court : CNColor.subtext)
+            .background(CNColor.field, in: Capsule())
+            .contentShape(Capsule())
             .opacity(configuration.isPressed ? 0.7 : 1)
     }
 }
 
 /// 작은 정보 칩 (성별 · 실력 · 게스트 …)
 ///
-/// 선택: 색을 꽉 채우고 앞에 ✓. 미선택: 흰 바탕에 테두리. 색을 구별하기 어려워도 모양으로 알 수 있다.
+/// 선택: 딥 파인(게스트만 클레이)을 꽉 채우고 앞에 ✓. 미선택: 흰 바탕에 테두리. 색을 구별하기 어려워도 모양으로 알 수 있다.
 /// 선택 여부는 칩을 감싼 버튼 · 메뉴에 `cnSelected` 로도 알려 준다 (VoiceOver).
 struct CNChip: View {
     enum Kind {
@@ -63,29 +131,35 @@ struct CNChip: View {
     let text: String
     var icon: String?
     var isOn = false
-    var color = CNColor.accent
+    var color = CNColor.court
     var kind = Kind.plain
     /// 아직 값을 정하지 않았으면 점선 테두리
     var isEmpty = false
+    /// 값은 있지만 켜고 끄는 것이 아닌 칩(한 경기 시간): 흰 바탕에 딥 파인 테두리와 글자
+    var isOutlined = false
+    /// 시트 안에서는 36
+    var height: CGFloat = 32
 
     var body: some View {
         HStack(spacing: 3) {
             if kind == .checkbox {
                 symbol(isOn ? "checkmark.square.fill" : "square", .footnote)
-            } else if isOn {
+            } else if isOn, !isOutlined {
                 symbol("checkmark", .caption2.weight(.heavy))
             }
             if let icon { symbol(icon, .caption2) }
             Text(text).lineLimit(1).minimumScaleFactor(0.75)
             if kind == .menu { symbol("chevron.down", .system(size: 8, weight: .bold)) }
         }
-        .font(.footnote.weight(.semibold))
-        .foregroundStyle(isOn ? CNColor.onAccent : CNColor.subtext)
-        .padding(.horizontal, 8)
-        .frame(minHeight: 32)
-        .background(isOn ? color : CNColor.card, in: shape)
+        .font(CNFont.semi(13, .footnote))
+        .foregroundStyle(isOutlined ? CNColor.court : (isOn ? CNColor.onCourt : CNColor.subtext))
+        .padding(.horizontal, 9)
+        .frame(minHeight: height)
+        .background(isOn && !isOutlined ? color : CNColor.surface, in: shape)
         .overlay {
-            if !isOn {
+            if isOutlined {
+                shape.strokeBorder(CNColor.court, lineWidth: 1)
+            } else if !isOn {
                 // 점선은 연한 테두리 색으로는 보이지 않아 조금 진하게 긋는다
                 shape.strokeBorder(
                     isEmpty ? CNColor.subtext.opacity(0.6) : CNColor.border,
@@ -155,11 +229,11 @@ struct CNChoiceRow<Value: Hashable>: View {
                 let isOn = option.value == selection
                 Button { selection = option.value } label: {
                     Text(option.label)
-                        .font(.subheadline.weight(.semibold))
+                        .font(CNFont.semi(14, .subheadline))
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
                         .frame(maxWidth: .infinity, minHeight: 40)
-                        .foregroundStyle(isOn ? Color.white : CNColor.text)
+                        .foregroundStyle(isOn ? CNColor.onCourt : CNColor.text)
                         .background(isOn ? CNColor.court : CNColor.field, in: RoundedRectangle(cornerRadius: CNRadius.chip))
                 }
                 .buttonStyle(.plain)
@@ -176,7 +250,7 @@ struct CNRow<Content: View>: View {
 
     var body: some View {
         HStack(spacing: CNSpace.m) {
-            Text(title).font(.subheadline).foregroundStyle(CNColor.subtext)
+            Text(title).font(CNFont.semi(14, .subheadline)).foregroundStyle(CNColor.subtext)
             Spacer(minLength: CNSpace.s)
             content
         }
@@ -199,14 +273,14 @@ struct CNWonField: View {
             ))
             .keyboardType(.numberPad)
             .multilineTextAlignment(.trailing)
-            .font(.body.weight(.semibold).monospacedDigit())
+            .font(CNFont.semi(15, .body).monospacedDigit())
             .foregroundStyle(CNColor.text)
             .accessibilityIdentifier(identifier)
-            Text(unit).font(.subheadline).foregroundStyle(CNColor.subtext)
+            Text(unit).font(CNFont.semi(14, .subheadline)).foregroundStyle(CNColor.subtext)
         }
         .padding(.horizontal, CNSpace.m)
         .frame(width: width, height: 40)
-        .background(CNColor.field, in: RoundedRectangle(cornerRadius: CNRadius.chip))
+        .background(CNColor.field, in: RoundedRectangle(cornerRadius: CNRadius.field))
     }
 }
 
@@ -215,30 +289,33 @@ struct CNStepper: View {
     let canDecrease: Bool
     let canIncrease: Bool
     var identifier = ""
+    /// 흰 바탕에 딥 파인 테두리
+    var isOutlined = false
     let change: (Int) -> Void
 
     var body: some View {
         HStack(spacing: 0) {
             button("minus", enabled: canDecrease, step: -1)
             Text(label)
-                .font(.subheadline.weight(.semibold).monospacedDigit())
-                .foregroundStyle(CNColor.text)
+                .font(CNFont.semi(14, .subheadline).monospacedDigit())
+                .foregroundStyle(isOutlined ? CNColor.court : CNColor.text)
                 .frame(minWidth: 74)
                 .accessibilityIdentifier("\(identifier).value")
             button("plus", enabled: canIncrease, step: 1)
         }
-        .background(CNColor.field, in: RoundedRectangle(cornerRadius: CNRadius.chip))
+        .background(isOutlined ? CNColor.surface : CNColor.field, in: RoundedRectangle(cornerRadius: CNRadius.chip))
+        .overlay { if isOutlined { RoundedRectangle(cornerRadius: CNRadius.chip).strokeBorder(CNColor.court, lineWidth: 1) } }
     }
 
     private func button(_ symbol: String, enabled: Bool, step: Int) -> some View {
         Button { change(step) } label: {
             Image(systemName: symbol)
-                .font(.subheadline.weight(.bold))
+                .font(CNFont.extra(14, .subheadline))
                 .frame(width: 44, height: 40)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .foregroundStyle(enabled ? CNColor.accent : CNColor.subtext.opacity(0.4))
+        .foregroundStyle(enabled ? CNColor.court : CNColor.subtext.opacity(0.4))
         .disabled(!enabled)
         .accessibilityLabel(step > 0 ? "늘리기" : "줄이기")
         .accessibilityIdentifier("\(identifier).\(symbol)")
@@ -254,9 +331,9 @@ struct CNEmptyState: View {
 
     var body: some View {
         VStack(spacing: CNSpace.m) {
-            Image(systemName: icon).font(.system(size: 40)).foregroundStyle(CNColor.accent)
-            Text(title).font(.title3.bold()).foregroundStyle(CNColor.text)
-            Text(message).font(.subheadline).foregroundStyle(CNColor.subtext).multilineTextAlignment(.center)
+            Image(systemName: icon).font(.system(size: 40)).foregroundStyle(CNColor.court)
+            Text(title).font(CNFont.extra(18, .title3)).foregroundStyle(CNColor.text)
+            Text(message).font(CNFont.semi(14, .subheadline)).foregroundStyle(CNColor.subtext).multilineTextAlignment(.center)
             Button(buttonTitle, action: action)
                 .buttonStyle(CNPrimaryButtonStyle())
                 .padding(.top, CNSpace.s)
@@ -275,13 +352,13 @@ struct ToastView: View {
         ZStack {
             if let toast = store.toast {
                 Text(toast.text)
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(.white)
+                    .font(CNFont.semi(14, .subheadline))
+                    .foregroundStyle(CNColor.onCourt)
                     .padding(.horizontal, CNSpace.l)
                     .padding(.vertical, CNSpace.m)
                     .background(CNColor.court, in: Capsule())
                     .shadow(color: .black.opacity(0.2), radius: 8, y: 3)
-                    .padding(.bottom, 70)
+                    .padding(.bottom, 76)
                     .transition(.move(edge: .bottom).combined(with: .opacity))
                     .accessibilityIdentifier("toast")
             }
@@ -312,10 +389,13 @@ extension View {
 
     func storeAlert(isActive: Bool = true) -> some View { modifier(StoreAlert(isActive: isActive)) }
 
-    /// 탭 화면 공통 바탕: 배경색, 스크롤하면 키보드 내리기, 키보드 위 [완료]
+    /// 시트 안 목록 · 입력 양식의 바탕을 종이색으로
+    func cnForm() -> some View { scrollContentBackground(.hidden).background(CNColor.paper.ignoresSafeArea()) }
+
+    /// 스크롤 화면 공통 바탕: 배경색, 스크롤하면 키보드 내리기, 키보드 위 [완료]
     func cnScreen() -> some View {
         scrollDismissesKeyboard(.interactively)
-            .background(CNColor.background.ignoresSafeArea())
+            .background(CNColor.paper.ignoresSafeArea())
             .toolbar {
                 ToolbarItemGroup(placement: .keyboard) {
                     Spacer()

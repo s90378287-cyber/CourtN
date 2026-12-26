@@ -18,11 +18,9 @@ final class ModelTests: XCTestCase {
     func testRosterCopyHasNewIDsAndKeepsPairs() {
         var p = Sample.players(3)
         p.setPair(p[0].id, with: p[2].id)
-        p[1].attendance = Attendance(.late)
         let copy = p.copiedForNewMeeting()
         XCTAssertTrue(Set(copy.map(\.id)).isDisjoint(with: p.map(\.id)))
         XCTAssertEqual(copy[0].partnerID, copy[2].id)
-        XCTAssertEqual(copy[1].attendance, .full)
     }
 
     func testMergeKeepsExistingInfo() {
@@ -67,6 +65,11 @@ final class ModelTests: XCTestCase {
         XCTAssertEqual(Formats.signedWon(2_000), "+2,000원")
         XCTAssertEqual(Formats.number(-1_000), "-1,000")
         XCTAssertEqual(Formats.duration(150), "2시간 30분")
+        XCTAssertEqual(Formats.spokenTime(Sample.date, calendar: Sample.seoul), "오후 7시")
+        XCTAssertEqual(Formats.spokenTime(Sample.date.addingTimeInterval(-19 * 3600), calendar: Sample.seoul), "오전 12시")
+        XCTAssertEqual(Formats.spokenTime(Sample.date.addingTimeInterval(-7 * 3600 + 1800), calendar: Sample.seoul), "오후 12시 30분")
+        XCTAssertEqual(Formats.court(1), "A코트")
+        XCTAssertEqual(Formats.court(6), "F코트")
         XCTAssertEqual(Formats.day(Sample.date, calendar: Sample.seoul), "12월 28일(월)")
     }
 
@@ -85,7 +88,7 @@ final class ModelTests: XCTestCase {
         var players = Sample.players(9)
         players.setPair(players[0].id, with: players[1].id)
         var data = AppData()
-        data.current = Meeting(name: "우리모임", date: Sample.date, courtFee: 1, players: players, settlement: .init(partialDiscount: .amount(3_000)))
+        data.current = Meeting(name: "우리모임", date: Sample.date, courtFee: 1, players: players, settlement: .init(guestSurcharge: 3_000))
         data.current.schedule = try BracketGenerator.generate(players: players, courts: 2, rounds: 3, mode: .mixed, seed: 1)
         data.current.paidPlayerIDs = [players[3].id]
         data.rosters = [SavedRoster(name: "평일모임", players: players, updatedAt: Sample.date)]
@@ -124,20 +127,49 @@ final class ModelTests: XCTestCase {
         data.current = Meeting(name: "우리모임", date: Sample.date, courtFee: 80_000, players: Sample.players(4))
         data.current.paidPlayerIDs = [data.current.players[0].id]
         data.current.customNotice = "8시까지 부탁해요"
-        data.current.settlement = .init(rounding: .thousand, guestSurcharge: 2_000, partialDiscount: .percent(30))
-        // 이 기능이 생기기 전 파일: 두 키가 없다
+        data.current.settlement = .init(rounding: .thousand, guestSurcharge: 2_000)
+        // 이 기능이 생기기 전 파일: 키가 없다
         var json = try XCTUnwrap(JSONSerialization.jsonObject(with: AppDataFile.encode(data)) as? [String: Any])
         var current = try XCTUnwrap(json["current"] as? [String: Any])
-        var settlement = try XCTUnwrap(current["settlement"] as? [String: Any])
         XCTAssertNotNil(current.removeValue(forKey: "personalExpenses"))
-        XCTAssertNotNil(settlement.removeValue(forKey: "usesPartialDiscount"))
-        current["settlement"] = settlement
         json["current"] = current
         XCTAssertEqual(try AppDataFile.decode(JSONSerialization.data(withJSONObject: json)), data)
 
         data.current.personalExpenses = [PersonalExpense(playerID: data.current.players[1].id, label: "캔볼", amount: 9_000)]
-        data.current.settlement.usesPartialDiscount = false
         XCTAssertEqual(try AppDataFile.decode(AppDataFile.encode(data)), data)
+    }
+
+    /// 지각 · 조퇴가 있던 때의 저장 파일: 값은 무시하고, 늦거나 먼저 간 선수도 대진표에서 빠지지 않게 휴식으로 읽는다
+    func testOldFilesWithAttendanceStillOpen() throws {
+        var data = AppData()
+        let players = Sample.players(5)
+        data.current = Meeting(name: "우리모임", date: Sample.date, courtFee: 50_000, players: players)
+        let ids = players.map(\.id)
+        data.current.schedule = Schedule(mode: .balanced, minutesPerGame: 30, rounds: [
+            Round(number: 1, matches: [Match(court: 1, teamA: [ids[0], ids[1]], teamB: [ids[2], ids[3]])], resting: [ids[4]]),
+        ])
+        var json = try XCTUnwrap(JSONSerialization.jsonObject(with: AppDataFile.encode(data)) as? [String: Any])
+        var current = try XCTUnwrap(json["current"] as? [String: Any])
+        var oldPlayers = try XCTUnwrap(current["players"] as? [[String: Any]])
+        oldPlayers[4]["attendance"] = ["kind": "late", "percent": 50]
+        var settlement = try XCTUnwrap(current["settlement"] as? [String: Any])
+        settlement["partialDiscount"] = ["percent": ["_0": 30]]
+        settlement["usesPartialDiscount"] = true
+        var schedule = try XCTUnwrap(current["schedule"] as? [String: Any])
+        var rounds = try XCTUnwrap(schedule["rounds"] as? [[String: Any]])
+        rounds[0]["resting"] = [String]()
+        rounds[0]["absent"] = [ids[4].uuidString]
+        schedule["rounds"] = rounds
+        current["players"] = oldPlayers
+        current["settlement"] = settlement
+        current["schedule"] = schedule
+        json["current"] = current
+
+        let opened = try AppDataFile.decode(JSONSerialization.data(withJSONObject: json))
+        XCTAssertEqual(opened, data)
+        XCTAssertFalse(opened.current.isScheduleStale)
+        XCTAssertEqual(opened.current.settlementResult.shares.map(\.amount), Array(repeating: 10_000, count: 5))
+        XCTAssertFalse(String(decoding: try AppDataFile.encode(opened), as: UTF8.self).contains("attendance"))
     }
 
     func testGuideCoversLevelsInOrder() {

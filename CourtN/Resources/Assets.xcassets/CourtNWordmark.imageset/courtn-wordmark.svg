@@ -6,9 +6,9 @@
   </g>
   <g transform="translate(361.1,0.0)">
     <g transform="matrix(1 0 0.2 1 -44.00 0)">
-      <path d="M 16.5 16.5 L 16.5 123.5" stroke="#C9E84B" stroke-width="33" stroke-linecap="round" fill="none"/>
-      <path d="M 95.5 16.5 L 95.5 123.5" stroke="#C9E84B" stroke-width="33" stroke-linecap="round" fill="none"/>
-      <path d="M 16.5 16.5 L 95.5 123.5" stroke="#C9E84B" stroke-width="33" stroke-linecap="round" fill="none"/>
+      <path d="M 16.5 16.5 L 16.5 123.5" stroke="#B2694E" stroke-width="33" stroke-linecap="round" fill="none"/>
+      <path d="M 95.5 16.5 L 95.5 123.5" stroke="#B2694E" stroke-width="33" stroke-linecap="round" fill="none"/>
+      <path d="M 16.5 16.5 L 95.5 123.5" stroke="#B2694E" stroke-width="33" stroke-linecap="round" fill="none"/>
     </g>
   </g>
 </svg>

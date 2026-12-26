@@ -14,7 +14,7 @@ enum BracketText {
             lines.append("[\(round.number)R] \(startTime(of: round, meeting: meeting, schedule: schedule, calendar: calendar))")
             for match in round.matches {
                 let score = match.hasScore ? " (\(match.scoreA!):\(match.scoreB!))" : ""
-                lines.append("\(match.court)코트  \(names(match.teamA, "·")) vs \(names(match.teamB, "·"))\(score)")
+                lines.append("\(Formats.court(match.court))  \(names(match.teamA, "·")) vs \(names(match.teamB, "·"))\(score)")
             }
             if !round.resting.isEmpty { lines.append("휴식  \(names(round.resting, ", "))") }
         }

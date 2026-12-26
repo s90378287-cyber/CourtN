@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// 선수 카드 한 줄. 이름 줄을 누르면 고치기 시트가 열리고, 칩을 한 번 누르면 바로 바뀐다 (성별 · 게스트 = 토글, 실력 · 참석 · 페어 = 메뉴).
+/// 선수 카드 한 줄. 이름 줄을 누르면 고치기 시트가 열리고, 칩을 한 번 누르면 바로 바뀐다 (성별 · 게스트 = 토글, 실력 · 페어 = 메뉴).
 struct PlayerRow: View {
     @Environment(CourtStore.self) private var store
     let player: Player
@@ -11,8 +11,8 @@ struct PlayerRow: View {
             HStack(spacing: 0) {
                 Button(action: edit) {
                     HStack(spacing: CNSpace.xs) {
-                        Text(player.name).font(.body.weight(.bold)).foregroundStyle(CNColor.text)
-                        Image(systemName: "pencil").font(.caption).foregroundStyle(CNColor.subtext)
+                        Text(player.name).font(CNFont.extra(15, .headline)).foregroundStyle(CNColor.text)
+                        Image(systemName: "pencil").font(CNFont.semi(12, .caption)).foregroundStyle(CNColor.subtext)
                     }
                     .frame(maxWidth: .infinity, minHeight: 32, alignment: .leading)
                     .contentShape(Rectangle())
@@ -21,7 +21,7 @@ struct PlayerRow: View {
                 .accessibilityLabel("\(player.name) 고치기")
                 .accessibilityIdentifier("player.\(player.name)")
                 Button { store.removePlayer(player.id) } label: {
-                    Image(systemName: "xmark").font(.footnote.weight(.semibold)).foregroundStyle(CNColor.subtext)
+                    Image(systemName: "xmark").font(CNFont.semi(13, .footnote)).foregroundStyle(CNColor.subtext)
                         .frame(width: 44, height: 32)
                         .contentShape(Rectangle())
                 }
@@ -32,7 +32,6 @@ struct PlayerRow: View {
             CNFlow {
                 genderChip
                 if store.meeting.bracketOptions.usesSkill { skillMenu }
-                attendanceMenu
                 pairMenu
                 guestChip
             }
@@ -47,8 +46,7 @@ struct PlayerRow: View {
 
     private var genderChip: some View {
         Button { change { $0.gender = $0.gender.next } } label: {
-            CNChip(text: player.gender == .unknown ? "성별" : player.gender.label, isOn: player.gender != .unknown,
-                   color: player.gender == .female ? CNColor.female : CNColor.male, isEmpty: player.gender == .unknown)
+            CNChip(text: player.gender == .unknown ? "성별" : player.gender.label, isOn: player.gender != .unknown, isEmpty: player.gender == .unknown)
         }
         .buttonStyle(.plain)
         .cnSelected(player.gender != .unknown)
@@ -78,29 +76,11 @@ struct PlayerRow: View {
 
     private var guestChip: some View {
         Button { change { $0.isGuest.toggle() } } label: {
-            CNChip(text: "게스트", isOn: player.isGuest, color: CNColor.warning, kind: .checkbox)
+            CNChip(text: "게스트", isOn: player.isGuest, color: CNColor.clay, kind: .checkbox)
         }
         .buttonStyle(.plain)
         .cnSelected(player.isGuest)
         .accessibilityIdentifier("player.\(player.name).guest")
-    }
-
-    private var attendanceMenu: some View {
-        Menu {
-            Button("전체 참석") { change { $0.attendance = .full } }
-            ForEach([AttendanceKind.late, .leaveEarly], id: \.self) { kind in
-                Section(kind.label) {
-                    ForEach(Attendance.partialPercents, id: \.self) { percent in
-                        Button("\(kind.label) · \(percent)% 참석") { change { $0.attendance = Attendance(kind, percent: percent) } }
-                    }
-                }
-            }
-        } label: {
-            CNChip(text: player.attendance.label, isOn: player.attendance.isPartial, color: CNColor.warning, kind: .menu)
-        }
-        .cnSelected(player.attendance.isPartial)
-        .accessibilityLabel("참석 \(player.attendance.label)")
-        .accessibilityIdentifier("player.\(player.name).attendance")
     }
 
     private var pairMenu: some View {

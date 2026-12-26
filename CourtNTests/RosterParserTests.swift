@@ -117,11 +117,13 @@ final class RosterParserTests: XCTestCase {
         수아2.5 게스트
         """)
         XCTAssertEqual(roster.players.map(\.name), ["서연", "지훈", "하늘", "유진", "수아"])
-        XCTAssertEqual(try player("서연", in: roster).attendance, Attendance(.late, percent: 50))
+        // 지각 · 조퇴 · 비율은 이름으로 읽지 않고 넘어간다
+        XCTAssertEqual(try player("서연", in: roster).skill, 2.5)
         XCTAssertEqual(try player("지훈", in: roster).skill, Skill.intermediate)
         XCTAssertEqual(try player("하늘", in: roster).gender, .female)
         XCTAssertEqual(try player("하늘", in: roster).skill, 3.5)
-        XCTAssertEqual(try player("유진", in: roster).attendance, Attendance(.leaveEarly, percent: 70))
+        XCTAssertEqual(try player("유진", in: roster).skill, 3.0)
+        XCTAssertTrue(roster.excludedNames.isEmpty)
         XCTAssertEqual(try player("수아", in: roster).skill, 2.5)
         XCTAssertTrue(try player("수아", in: roster).isGuest)
     }
