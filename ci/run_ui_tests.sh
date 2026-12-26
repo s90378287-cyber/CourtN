@@ -38,6 +38,12 @@ run_once() {  # <테스트> <회차>
   # 오래 걸린 조작 5개 (다음 줄까지 걸린 초 · 시작한 때 · 조작 <- 그 앞의 조작)
   sed -nE 's/^ *t = +([0-9.]+)s +(.*)/\1 \2/p' "$log" | cut -c1-150 \
     | awk 'NR > 1 { printf "  %.0f초 @%.0f%s <-%s\n", $1 - t, t, text, before } { t = $1; $1 = ""; if (text !~ /to idle/) before = text; text = $0 }' | sort -k1 -rn | head -5 >> "$RESULTS"
+  # 앱 애니메이션이 안 끝난다고 보고 60초씩 기다린 횟수와 처음 그런 때. 어느 조작부터 멈췄는지 알 수 있다.
+  local stuck="App animations complete notification not received"
+  if grep -q "$stuck" "$log"; then
+    echo "  애니메이션 대기 초과 $(grep -c "$stuck" "$log")번, 처음:" >> "$RESULTS"
+    grep -m1 -B12 "$stuck" "$log" | cut -c1-170 >> "$RESULTS"
+  fi
   if grep -q "\*\* TEST EXECUTE SUCCEEDED \*\*" "$log"; then return 0; fi
   tail -60 "$log" > "$SHOTS/ui-tail-$1-$2.txt"
   return $code

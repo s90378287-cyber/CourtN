@@ -37,8 +37,9 @@ extension View {
 private struct TabScreen<Trailing: View>: ViewModifier {
     let title: String
     let trailing: Trailing
-    @Environment(CourtStore.self) private var store
     @State private var isKeyboardUp = false
+    /// TabView 는 다른 탭 화면도 살려 두므로, 지금 보이는 탭만 키보드에 반응하게 한다
+    @State private var isVisible = false
 
     func body(content: Content) -> some View {
         content
@@ -50,11 +51,21 @@ private struct TabScreen<Trailing: View>: ViewModifier {
             }
             .toolbar(.hidden, for: .navigationBar)
             .toolbar(.hidden, for: .tabBar)
+            .onAppear { isVisible = true }
+            .onDisappear { isVisible = false }
             .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in
                 // 시트 안의 키보드에는 뒤에 가려진 화면이 따라 움직이지 않는다
-                if !store.isSheetOpen { isKeyboardUp = true }
+                if isVisible, !Self.isPresentingSheet { isKeyboardUp = true }
             }
             .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in isKeyboardUp = false }
+    }
+
+    /// 어떤 시트든 위에 떠 있는지. 시트마다 따로 표시하면 빠뜨리기 쉬워 화면 구조에서 바로 본다.
+    private static var isPresentingSheet: Bool {
+        UIApplication.shared.connectedScenes
+            .compactMap { $0 as? UIWindowScene }
+            .flatMap(\.windows)
+            .contains { $0.rootViewController?.presentedViewController != nil }
     }
 
     private var header: some View {
