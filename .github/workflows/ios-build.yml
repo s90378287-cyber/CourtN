@@ -28,7 +28,7 @@ jobs:
           - group: 1
             tests: testAddPlayersByTouch testMeetingAndRoster testTypedNamesAndArchive testDarkMode testPersonalExpenses
           - group: 2
-            tests: testBracketAndScore testShareImage testSettlement testNoticeEdit
+            tests: testSplash testBracketAndScore testShareImage testSettlement testNoticeEdit
 
     steps:
       - uses: actions/checkout@v5

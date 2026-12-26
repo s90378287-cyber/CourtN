@@ -23,7 +23,9 @@ expect CFBundleVersion "$(read_key CFBundleVersion)" "$3"
 expect ITSAppUsesNonExemptEncryption "$(read_key ITSAppUsesNonExemptEncryption)" false
 expect UIDeviceFamily "$(plutil -extract UIDeviceFamily json -o - "$PLIST" 2>/dev/null | tr -d '[:space:]')" "[1]"
 expect CFBundleIconName "$ICON" AppIcon
-for file in Assets.car AppIcon60x60@2x.png; do
+expect UILaunchScreen "$(read_key UILaunchScreen:UIColorName)" LaunchBackground
+expect UIAppFonts "$(plutil -extract UIAppFonts json -o - "$PLIST" 2>/dev/null | tr -d '[:space:]')" '["Pretendard-SemiBold.otf","Poppins-Medium.ttf"]'
+for file in Assets.car AppIcon60x60@2x.png Pretendard-SemiBold.otf Poppins-Medium.ttf; do
   [ -f "$APP/$file" ] || { echo "::error::$file 이 앱 번들에 없어요"; FAIL=1; }
 done
 

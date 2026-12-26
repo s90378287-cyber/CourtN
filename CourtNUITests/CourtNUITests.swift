@@ -24,8 +24,13 @@ final class CourtNUITests: XCTestCase {
         app = XCUIApplication()
     }
 
-    private func launch(sandbox: String, reset: Bool = true, roster: String? = nil, seed: String? = nil) {
+    private func launch(sandbox: String, reset: Bool = true, roster: String? = nil, seed: String? = nil, splashSeconds: Int? = nil) {
         app.launchArguments = ["-AppleLanguages", "(ko)", "-AppleLocale", "ko_KR"]
+        if let splashSeconds {
+            app.launchEnvironment["UITEST_SPLASH_SECONDS"] = String(splashSeconds)
+        } else {
+            app.launchArguments.append("-skipSplash")
+        }
         app.launchEnvironment["UITEST_SANDBOX"] = sandbox
         app.launchEnvironment["UITEST_RESET"] = reset ? "1" : "0"
         app.launchEnvironment["UITEST_ROSTER"] = roster
@@ -36,6 +41,22 @@ final class CourtNUITests: XCTestCase {
 
     // 느린 CI 에서도 시간 안에 끝나고 어디서 막혔는지 바로 보이게, 화면마다 따로 도는 테스트로 나눈다.
     // 테스트 이름을 바꾸거나 더하면 .github/workflows/ios-build.yml 의 tests 목록도 고친다.
+
+    // MARK: - 스플래시: 로고와 문구가 보이고, 저절로 메인 화면으로 넘어간다
+
+    func testSplash() throws {
+        // 느린 CI 에서는 요소 하나를 찾는 데 10초 넘게 걸리기도 해서, 확인과 캡처가 끝날 때까지 넉넉히 띄워 둔다
+        launch(sandbox: "splash", splashSeconds: 120)
+        let wordmark = element("splash.wordmark")
+        XCTAssertTrue(wordmark.waitForExistence(timeout: 30), "스플래시가 안 보여요")
+        shot("00-splash")
+        XCTAssertTrue(wordmark.exists, "캡처하기 전에 스플래시가 사라졌어요")
+        XCTAssertEqual(wordmark.label, "코트N")
+        XCTAssertTrue(app.staticTexts["치는 즐거움만 남기다"].exists)
+        XCTAssertTrue(app.staticTexts["READY. SET. CourtN."].exists)
+        XCTAssertTrue(wordmark.waitForNonExistence(timeout: 180), "스플래시가 사라지지 않아요")
+        XCTAssertTrue(element("roster.add").waitForExistence(timeout: 30), "메인 화면이 안 나와요")
+    }
 
     // MARK: - 선수 추가: 이름만 적고 나머지는 눌러서 → 이어서 추가 → 고치기
 

@@ -29,7 +29,12 @@ targets:
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         NSPhotoLibraryAddUsageDescription: 대진표 이미지를 사진 앱에 저장하려면 사진 추가 권한이 필요해요.
-        UILaunchScreen: {}
+        # 켜는 순간부터 스플래시와 같은 딥 그린
+        UILaunchScreen:
+          UIColorName: LaunchBackground
+        UIAppFonts:
+          - Pretendard-SemiBold.otf
+          - Poppins-Medium.ttf
         UIApplicationSceneManifest:
           UIApplicationSupportsMultipleScenes: false
         UISupportedInterfaceOrientations:
