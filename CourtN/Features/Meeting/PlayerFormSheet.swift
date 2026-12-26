@@ -53,7 +53,7 @@ struct PlayerFormSheet: View {
                 }
                 .listRowBackground(CNColor.card)
                 Section {
-                    Text("성별 · 실력은 대진표를 짤 때 쓰고, 페어 · 게스트는 정산에도 반영돼요.")
+                    Text("성별 · 실력 · 페어는 대진표를 짤 때 쓰고, 게스트는 정산에도 반영돼요.")
                         .font(CNFont.semi(13, .footnote))
                         .foregroundStyle(CNColor.subtext)
                 }
