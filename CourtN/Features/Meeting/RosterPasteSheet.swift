@@ -31,8 +31,7 @@ struct RosterPasteSheet: View {
                         .buttonStyle(CNPrimaryButtonStyle())
                         .disabled(isTextEmpty)
                         .accessibilityIdentifier("roster.parse")
-                        .padding(.horizontal, CNSpace.l)
-                        .padding(.vertical, CNSpace.s)
+                        .cnBottomBar()
                 }
                 .onChange(of: text, initial: true) { preview = isTextEmpty ? nil : RosterParser.parse(text) }
                 .navigationTitle("명단 붙여넣기")

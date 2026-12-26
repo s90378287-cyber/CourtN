@@ -37,6 +37,7 @@ extension View {
 private struct TabScreen<Trailing: View>: ViewModifier {
     let title: String
     let trailing: Trailing
+    @Environment(CourtStore.self) private var store
     @State private var isKeyboardUp = false
 
     func body(content: Content) -> some View {
@@ -49,7 +50,10 @@ private struct TabScreen<Trailing: View>: ViewModifier {
             }
             .toolbar(.hidden, for: .navigationBar)
             .toolbar(.hidden, for: .tabBar)
-            .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in isKeyboardUp = true }
+            .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in
+                // 시트 안의 키보드에는 뒤에 가려진 화면이 따라 움직이지 않는다
+                if !store.isSheetOpen { isKeyboardUp = true }
+            }
             .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in isKeyboardUp = false }
     }
 
@@ -66,7 +70,7 @@ private struct TabScreen<Trailing: View>: ViewModifier {
         .frame(minHeight: 44)
         .padding(.horizontal, CNSpace.l)
         .padding(.bottom, CNSpace.xs)
-        .background(CNColor.paper.opacity(0.94), ignoresSafeAreaEdges: .top)
+        .background(CNColor.paper, ignoresSafeAreaEdges: .top)
     }
 }
 

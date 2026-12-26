@@ -84,8 +84,7 @@ struct PlayerFormSheet: View {
                     }
                 }
                 .buttonStyle(CNPrimaryButtonStyle())
-                .padding(.horizontal, CNSpace.l)
-                .padding(.vertical, CNSpace.s)
+                .cnBottomBar()
             }
         }
         .presentationDetents([.large])

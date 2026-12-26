@@ -389,6 +389,11 @@ extension View {
 
     func storeAlert(isActive: Bool = true) -> some View { modifier(StoreAlert(isActive: isActive)) }
 
+    /// 시트 아래에 붙는 큰 버튼 자리. 스크롤한 내용이 버튼과 겹쳐 보이지 않게 바탕을 깐다.
+    func cnBottomBar() -> some View {
+        padding(.horizontal, CNSpace.l).padding(.vertical, CNSpace.s).background(CNColor.paper)
+    }
+
     /// 시트 안 목록 · 입력 양식의 바탕을 종이색으로
     func cnForm() -> some View { scrollContentBackground(.hidden).background(CNColor.paper.ignoresSafeArea()) }
 
